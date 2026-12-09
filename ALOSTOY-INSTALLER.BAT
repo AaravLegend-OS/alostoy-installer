@@ -172,7 +172,7 @@ if "!Script!" neq "ALOSTOY-INSTALLER.BAT" exit 1
 rem Define the author.
 set "Author=Aarav Katariya"
 rem Define the version. (Will always remain in 1.X.X.X format.)
-set "Version=1.0.3.4"
+set "Version=1.0.3.5"
 set "UserTypedLang=0"
 rem Define the main url. ALWAYS HTTPS, NEVER HTTP.
 set UserRepo=AaravLegend-OS/alostoy-installer
@@ -2938,7 +2938,7 @@ if /i "!product!"=="Standard" (
 )
 echo !CmdEchoing!
 if exist "!Root!Ventoy2Disk" rd "!Root!Ventoy2Disk" /s /q
-if "!Located!"=="0" (for /f "delims=" %%D in ('powershell -nop -nol -ExecutionPolicy Bypass -c "Add-Type -AssemblyName PresentationFramework; [System.Windows.MessageBox]::Show('Do you want to remove the ALOSToy archives? The choice is yours.',$env:Program,'YesNo','Question')"') do (if "%%D"=="Yes" (if exist "!Root!files" rd "!Root!files" /s /q) else if "%%D"=="No" (echo !CmdEchoing!)))
+if exist "!Root!files" rd "!Root!files" /s /q
 goto EndChoices
 :EndChoices
 if "!ShowBanner!"=="Yes" if "!BannerReShown!"=="False" (
