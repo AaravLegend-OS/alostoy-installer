@@ -569,7 +569,7 @@ rem GNU --long-options ARE CASE-SENSITIVE.
 call :WindowTitle "PARSING ARGUMENTS..."
 if "%~1"=="" goto StepTwo
 if /i "%~1"=="I_QEOff" (
-    rem Ignore this argument but shift it.
+    rem Ignore this argument but shift it, so that it is valid.
     shift
     goto CLI_Arguments
 )
@@ -960,12 +960,6 @@ if /i "!ArgKind!"=="DownloadVentoyVersion" (
             exit 7
         ) else (
             set "save=%~4"
-            if /i "!save!" neq "!save: =!" (
-                echo Use "Prompt" to set a location that contains spaces.
-                pause
-                endlocal
-                exit 7
-            )
             echo Successfully set save location to !save!.
             shift
             shift
@@ -4255,8 +4249,7 @@ if "!SuccessfulBackup!"=="1" (
 )
 :DisableQuickEdit
 rem We use an I_QEOff flag to not infinitely relaunch.
-rem But we fix our relaunch commands for a good purpose.
-powershell -nop -nol -c "$QEOff = [AppDomain]::CurrentDomain.DefineDynamicAssembly(4, 1).DefineDynamicModule(2, $False).DefineType(0); $QEOff.DefinePInvokeMethod('GetStdHandle', 'kernel32.dll', 22, 1, [IntPtr], @([Int32]), 1, 3).SetImplementationFlags(128); $QEOff.DefinePInvokeMethod('SetConsoleMode', 'kernel32.dll', 22, 1, [Boolean], @([IntPtr], [Int32]), 1, 3).SetImplementationFlags(128); $Object = $QEOff.CreateType(); $Quick_Edit_Lock = $Object::SetConsoleMode($Object::GetStdHandle(-10), 0x00A0); $Arguments = '/c cd /d ' + [char]34 + '!Root!' + [char]34 + ' & call ' + [char]34 + '!Script!' + [char]34 + ' I_QEOff !UserArgs!'; Start-Process cmd.exe -ArgumentList $Arguments -NoNewWindow"
+call :PowerShell_Helper "PS_DisableQuickEdit"
 endlocal
 exit 0
 rem =================================================================================================================
@@ -7665,7 +7658,20 @@ if ($Selection -cin $ValidLanguages) {
 Write-Output '__INVALID__'
 Exit 27
 :Post_LanguageValidation
+:PS_DisableQuickEdit
+$QEOff = [AppDomain]::CurrentDomain.DefineDynamicAssembly(4,1).DefineDynamicModule(2,$False).DefineType(0)
+$QEOff.DefinePInvokeMethod('GetStdHandle','kernel32.dll',22,1,[IntPtr],@([Int32]),1,3).SetImplementationFlags(128)
+$QEOff.DefinePInvokeMethod('SetConsoleMode','kernel32.dll',22,1,[Boolean],@([IntPtr],[Int32]),1,3).SetImplementationFlags(128)
+$Object = $QEOff.CreateType()
+$Handle = $Object::GetStdHandle(-10)
+$Lock = $Object::SetConsoleMode($Handle,0x00A0)
+$Arguments = '/c cd /d "' + $env:Root + '" & call "' + $env:FullScript + '" I_QEOff ' + $env:UserArgs
+Start-Process -FilePath cmd.exe -ArgumentList $Arguments -NoNewWindow
+Exit
+:Post_PS_DisableQuickEdit
+endlocal
+exit 0
 rem End of installer, leave an empty line and do not change the line endings.
 rem Changing line endings from CRLF to LF will fail the empty line check.
-rem Total line count: 7672 (7671 without extra newline).
+rem Total line count: 7678 (7677 without extra newline).
 rem Made by Aarav Katariya with love and care...
