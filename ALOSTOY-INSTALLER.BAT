@@ -173,7 +173,7 @@ if "!Script!" neq "ALOSTOY-INSTALLER.BAT" exit 1
 rem Define the author.
 set "Author=Aarav Katariya"
 rem Define the version. (Will always remain in 1.X.X.X format.)
-set "Version=1.0.3.5"
+set "Version=1.0.3.6"
 set "UserTypedLang=0"
 rem Define the main url. ALWAYS HTTPS, NEVER HTTP.
 set UserRepo=AaravLegend-OS/alostoy-installer
