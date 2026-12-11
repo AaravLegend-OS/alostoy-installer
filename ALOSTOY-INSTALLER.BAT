@@ -18,7 +18,7 @@
 @rem antimalware, boot repair, partition, and imaging tools as well as
 @rem Windows PE environments, Linux repair disks to fix both Windows
 @rem and Linux and even forensic tools for deep investigation and
-@rem bit-for-bit clones. ALOSToy comes in 3 editions: Standard,
+@rem bit-for-bit clones. ALOSToy comes in three editions: Standard,
 @rem Standard+Extensions and Extended versions. Higher versions give
 @rem you OS installers pre-loaded for you. (Authorised by vendors.)
 @rem Now with uninstall functionality!
@@ -40,7 +40,8 @@
 @rem ALSO, NEVER USE "::" FOR COMMENTS. IT IS A BROKEN LABEL THAT BATCH
 @rem SURPRISINGLY ACCEPTS BUT CAN BREAK IN ACTUAL LABELS OR BLOCKS. USE
 @rem REM TO MARK A COMMENT. IT IS FAR SAFER. YOU WILL FIND OUT WHEN YOU
-@rem USE A "::" COMMENT INSIDE AN IF, FOR, || OR && BLOCK!
+@rem USE A "::" "COMMENT" INSIDE AN IF, FOR, || OR && BLOCK! YOU ACCEPT
+@rem                      THE RISKS OF USING THIS!
 @rem ===================================================================
 @rem Please note that the ALOSToy Installer is licensed under GPLv3 but
 @rem aria2c is licensed under GPL v2. No code from either program is
@@ -190,7 +191,13 @@ if /i "%~1"=="I_QEOff" set "QuickEdit=Off"
 rem Accept the language argument early, before the main parser.
 rem This argument can appear anywhere in the command line. It
 rem overrides the automatically detected language with your own.
-call :ParseLanguage !UserArgs!
+set "LanguageArgs="
+for %%A in (!UserArgs!) do (
+    rem Filter out /? from the temporary command-line.
+    if /i not "%%~A"=="/?" set "LanguageArgs=!LanguageArgs! %%A"
+)
+call :ParseLanguage !LanguageArgs!
+set "LanguageArgs="
 goto InitialChecks
 :InitialChecks
 rem Change window title to happen immediately after enabling delayed expansion.
@@ -297,14 +304,8 @@ set "EXHashH=486265B9BA383F2ADB8B5C5F26B76148CDCEBAB7965ACE3B083F52080F6899D7"
 rem Store the tools hash and use it later. (Useful for hashing the tools.esd file and not trusting blindly.)
 set "ToolsHash=3693FF389C25C88B5C590584FF137F8EEE434882162850D428E03AFCED0747B5"
 rem ======================================================================
-rem You can configure how new lines are represented in message boxes.
-rem Use `r`n for Windows style Carriage Return Line Feed newlines or use
-rem `n for Unix style Line Feed newlines. This program uses CRLF line
-rem endings because this is written on a Windows system. Just change the
-rem variable "NewLine" to decide your line endings in message boxes. The
-rem ending will be validated after it is set. Please note that this var
-rem is for PowerShell message boxes only.
-set "NewLine=`r`n"
+rem Please note that this variable is for PowerShell message boxes only.
+set "NewLine=$([Environment]::NewLine)"
 rem ======================================================================
 rem Initialise the rest.
 set "InstallExtensions=False"
@@ -328,6 +329,7 @@ set "AcceptAVWarn=0"
 set "Pages=10"
 set "InstallGuidePages=10"
 set "HelpFromMain=0"
+set "AboutFromMain=0"
 set "RequiresExit=False"
 set "Located=0"
 set "ResetVars=0"
@@ -348,16 +350,6 @@ set "ShowHelp=0"
 set "RedoInstall=No"
 set "Firmware="
 set "PartitionScheme="
-rem Validate the line ending choice.
-if "!NewLine!"=="`r`n" (echo >nul) else if "!NewLine!"=="`n" (echo >nul) else (
-    echo Your line endings are not valid.
-    echo Please change your line ending of !NewLine! to either:
-    echo `r`n
-    echo `n
-    pause
-    endlocal
-    exit 4
-)
 rem Get windows build number.
 for /f "tokens=2 delims=[]" %%A in ('ver') do (
     for /f "tokens=3,4 delims=." %%B in ("%%A") do (
@@ -1636,7 +1628,7 @@ if "!ResetVars!"=="1" (
 )
 call :WindowTitle "PLEASE WAIT FOR THE BUTTONS TO INITIALISE"
 call :PowerShell_Helper "Installer-Choices" || exit 1
-call Button 1 3 F2 "Install ALOSToy Standard" 30 3 F2 "Install ALOSToy Extended" 59 3 F5 "Install Extensions + ALOSToy Standard (Currently !InstallExtensions!)" 2 7 F3 "Verify Your Installation" 74 7 F4 "Quit Program" 31 7 F6 "Delete Leftover Verification Databases" 91 7 F1 "Look Into The Installer"  X _Var_Box _Var_Hover
+call Button 1 3 F2 "Install ALOSToy Standard" 30 3 F2 "Install ALOSToy Extended" 59 3 F5 "Install Extensions + ALOSToy Standard (Currently !InstallExtensions!)" 3 7 F3 "Verify Your Installation" 75 7 F4 "Quit Program" 32 7 F6 "Delete Leftover Verification Databases" 92 7 F1 "View The Source Code"  X _Var_Box _Var_Hover
 echo.
 echo.
 echo.
@@ -1670,8 +1662,8 @@ if "!errorlevel!"=="1" (
     goto Del_Verification_DBs
 ) else if "!errorlevel!"=="7" (
     cls
-    call :WindowTitle "SEEING INSIDE..."
-    echo This is your time to look into the installer. !Script! will open in notepad and you can read or edit this installer.
+    call :WindowTitle "VIEWING THE SOURCE CODE"
+    echo This is your time to view the source code. !Script! will open in notepad and you can read or edit this installer.
     echo If you find flaws, report them to me please on Github via the issues.
     start /max /wait notepad.exe "!Root!!Script!"
     echo.
@@ -1690,6 +1682,9 @@ if "!errorlevel!"=="1" (
         pause
         goto Main
     )
+) else if "!errorlevel!"=="65" (
+    set "AboutFromMain=1"
+    goto AboutProgram
 ) else if "!errorlevel!"=="68" (
     cls
     call :WindowTitle "INITIATE REDOWNLOAD?"
@@ -1730,6 +1725,9 @@ if "!errorlevel!"=="1" (
     set "EraseType=Secure"
     set "DiskPart_WipeCmd=clean all"
     goto UninstallMenu
+) else if "!errorlevel!"=="97" (
+    set "AboutFromMain=1"
+    goto AboutProgram
 ) else if "!errorlevel!"=="100" (
     cls
     call :WindowTitle "INITIATE REDOWNLOAD?"
@@ -3641,7 +3639,7 @@ set "BrowsingHelp=False"
 set "StartPage="
 if "!HelpFromMain!"=="0" (set "WSH=Hidden") else if "!HelpFromMain!"=="1" (set "WSH=Normal")
 call :WindowTitle "GOOD LUCK WITH THE ARGUMENTS."
-if "!ArgPrefix!"=="--" (start /b powershell -nop -nol -WindowStyle !WSH! -c "Add-Type -AssemblyName PresentationFramework; [System.Windows.Messagebox]::Show(\"If you prefer to use ${env:ArgPrefix}, then all arguments are case-sensitive. Type it exactly as I show you.!NewLine!!NewLine!You must use the same prefix for all arguments.!NewLine!!NewLine!Choose a prefix and use that only. ^(Only per session.^)!NewLine!!NewLine!Like !ArgPrefix! for example.!NewLine!!NewLine!Using / or - makes them case-insensitive.\",$env:Program,'OK','Info') | Out-Null; [System.Windows.Messagebox]::Show(\"You probably came from GNU linux and programs. Most likely, --long-options are familiar with you. All arguments ARE case-sensitive for you. Every single one. I know your habits for case-sensitivity. Use Train-Case.!NewLine!!NewLine!Like --Ventoy-Version for example.\",$env:Program,'OK','Info') | Out-Null"; [System.Windows.MessageBox]::Show(\"If you want to override the installer language, use:!NewLine!!NewLine!${env:ArgPrefix}Language\",$env:Program,'OK','Info') | Out-Null) else (start /b powershell -nop -nol -WindowStyle !WSH! -c "Add-Type -AssemblyName PresentationFramework; [System.Windows.Messagebox]::Show(\"If you prefer to use ${env:ArgPrefix}, then all arguments are case-insensitive. You do not have to worry about casing.!NewLine!!NewLine!You must use the same prefix for all arguments.!NewLine!!NewLine!Choose a prefix and use that only. ^(Only per session.^)!NewLine!!NewLine!Like !ArgPrefix! for example.!NewLine!!NewLine!Using -- makes them case-sensitive.\",$env:Program,'OK','Info') | Out-Null; [System.Windows.MessageBox]::Show(\"If you want to override the installer language, use:!NewLine!!NewLine!${env:ArgPrefix}Language\",$env:Program,'OK','Info') | Out-Null")
+if "!ArgPrefix!"=="--" (start /b powershell.exe -nop -nol -STA -WindowStyle !WSH! -c "$nl = [Environment]::NewLine; Add-Type -AssemblyName PresentationFramework; [System.Windows.MessageBox]::Show(('If you prefer to use ' + $env:ArgPrefix + ', then all arguments are case-sensitive. Type it exactly as I show you.' + $nl + $nl + 'You must use the same prefix for all arguments.' + $nl + $nl + 'Choose a prefix and use that only. (Only per session.)' + $nl + $nl + 'Like ' + $env:ArgPrefix + ' for example.' + $nl + $nl + 'Using / or - makes them case-insensitive.'), $env:Program, 'OK', 'Information') | Out-Null; [System.Windows.MessageBox]::Show(('You probably came from GNU Linux and programs. Most likely, --long-options are familiar with you. All arguments ARE case-sensitive for you. Every single one. I know your habits for case-sensitivity. Use Train-Case.' + $nl + $nl + 'Like --Ventoy-Version for example.'), $env:Program, 'OK', 'Information') | Out-Null; [System.Windows.MessageBox]::Show(('If you want to override the installer language, use:' + $nl + $nl + $env:ArgPrefix + 'Language'), $env:Program, 'OK', 'Information') | Out-Null") else (start /b powershell.exe -nop -nol -STA -WindowStyle !WSH! -c "$nl = [Environment]::NewLine; Add-Type -AssemblyName PresentationFramework; [System.Windows.MessageBox]::Show(('If you prefer to use ' + $env:ArgPrefix + ', then all arguments are case-insensitive. You do not have to worry about casing.' + $nl + $nl + 'You must use the same prefix for all arguments.' + $nl + $nl + 'Choose a prefix and use that only. (Only per session.)' + $nl + $nl + 'Like ' + $env:ArgPrefix + ' for example.' + $nl + $nl + 'Using -- makes them case-sensitive.'), $env:Program, 'OK', 'Information') | Out-Null; [System.Windows.MessageBox]::Show(('If you want to override the installer language, use:' + $nl + $nl + $env:ArgPrefix + 'Language'), $env:Program, 'OK', 'Information') | Out-Null")
 title 
 if "!HelpFromMain!"=="1" (
     set "HelpFromMain=0"
@@ -3677,7 +3675,7 @@ echo drive that is jam-packed with diagnostic, password removal, live
 echo antimalware, boot repair, partition, and imaging tools as well as
 echo Windows PE environments, Linux repair disks to fix both Windows
 echo and Linux and even forensic tools for deep investigation and
-echo bit-for-bit clones. ALOSToy comes in 3 editions: Standard,
+echo bit-for-bit clones. ALOSToy comes in three editions: Standard,
 echo Standard+Extensions and Extended versions. Higher versions give
 echo you OS installers pre-loaded for you. (Authorised by vendors.)
 echo Now with uninstall functionality^^!
@@ -3719,7 +3717,7 @@ echo.
 echo !Script! will relaunch it self as administrator. Just click Yes to
 echo the User Account Control prompt to continue. Then the installer
 echo will run all its checks like DNS, site connections, dependency
-echo checks, update checks, and show the End User licence Agreement.
+echo checks, update checks, and show the End User Licence Agreement.
 echo.
 echo Turn over to see the next part. (GO ON.)
 echo.
@@ -3824,7 +3822,7 @@ echo 3 - Install Extensions + ALOSToy Standard (Currently ^<True or False^>)
 echo 4 - Verify Your Installation
 echo 5 - Delete Leftover Verification Databases
 echo 6 - Quit Program
-echo 7 - Look Into The Installer
+echo 7 - View The Source Code
 echo.
 echo You need to use your mouse to click on a button. Pressing invalid inputs
 echo will be caught and the menu has to reload. I am watching your inputs...
@@ -3851,7 +3849,7 @@ if "!errorlevel!"=="1" (
     goto InstallGuideExit
 ) else if "!errorlevel!"=="5" (
     cls
-    powershell -nop -nologo -c "Add-Type -AssemblyName PresentationFramework; [System.Windows.MessageBox]::Show(\"Extra main menu keyboard shortcuts:!NewLine!!NewLine!D: Redownload bin files.!NewLine!Lowercase F: Reboot to Windows Recovery Environment.!NewLine!Uppercase F: Reboot to firmware setup.!NewLine!G: Open the Github repository.!NewLine!H: Show command line help.!NewLine!I: Show installation help.!NewLine!R: Restart the program.!NewLine!U: Force update the program to new or current version.!NewLine!Lowercase X: Uninstall ALOSToy (quick erase).!NewLine!Uppercase X: Uninstall ALOSToy (secure erase).\",$env:Program,'OK','Info') | Out-Null; [System.Windows.MessageBox]::Show('All keyboard shortcuts work whether you input UPPERCASE or lowercase. Except F and X which has a different shortcut or behaviour depending on casing.',$env:Program,'OK','Info') | Out-Null"
+    powershell -nop -nologo -c "Add-Type -AssemblyName PresentationFramework; [System.Windows.MessageBox]::Show(\"Extra main menu keyboard shortcuts:!NewLine!!NewLine!A: Show About !Program!.!NewLine!D: Redownload bin files.!NewLine!Lowercase F: Reboot to Windows Recovery Environment.!NewLine!Uppercase F: Reboot to firmware setup.!NewLine!G: Open the Github repository.!NewLine!H: Show command line help.!NewLine!I: Show installation help.!NewLine!R: Restart the program.!NewLine!U: Force update the program to new or current version.!NewLine!Lowercase X: Uninstall ALOSToy ^(quick erase^).!NewLine!Uppercase X: Uninstall ALOSToy ^(secure erase^).\",$env:Program,'OK','Info') | Out-Null; [System.Windows.MessageBox]::Show('All keyboard shortcuts work whether you input UPPERCASE or lowercase. Except F and X which has a different shortcut or behaviour depending on casing.',$env:Program,'OK','Info') | Out-Null"
     goto InstallGuide4
 ) else (
     goto InstallGuide4
@@ -4606,8 +4604,14 @@ if "!FinalConfirm!"=="Yes, I acknowledge that all partitions of disk !Disk! will
 cls
 call :WindowTitle "ABOUT THIS PROGRAM"
 call :PowerShell_Helper "PS-About_Program"
-exit 0
-goto :eof
+if "!AboutFromMain!"=="0" (
+    exit 0
+    goto :eof
+) else if "!AboutFromMain!"=="1" (
+    set "AboutFromMain=0"
+    set "ResetVars=1"
+    goto Main
+)
 :ParseLanguage
 if "%~1"=="" exit /b 0
 rem Case-insensitive.
@@ -6172,11 +6176,8 @@ namespace Ventoy
     try { foreach ($CimDisk in Get-CimInstance Win32_DiskDrive) { $CimDisks[[int]$CimDisk.Index] = $CimDisk } } catch {}
     # Function to test for eligible disks.
     function Test-EligibleDisk {
-        param(
-            [Parameter(Mandatory)]
-            [object]$Disk
-        )
-        # Allow disk 0 to show if inside Windows PE.
+        param([Parameter(Mandatory)][object]$Disk)
+        # Block disk zero from showing in picker.
         if ([int]$Disk.Number -eq 0) { return $false }
         if ($Disk.IsOffline) { return $false }
         if ([string]$Disk.BusType -match '(?i)Virtual|Spaces|File Backed Virtual') { return $false }
@@ -7616,6 +7617,7 @@ $Window.Add_Closing({
 $Window.Add_Closed({
     param($sender, $e)
     [System.Windows.MessageBox]::Show("Now you should know about this program and the origins. Click on OK to exit.`r`n`r`nNote: You can start this program again if you want...",$env:Program,'OK','Info') | Out-Null
+    if (($env:AboutFromMain -eq "1") -and ($ConsoleHandle -ne [IntPtr]::Zero)) { [void][Interop.Console]::ShowWindow($ConsoleHandle, 1) }
 })
 Apply-Theme
 Show-AboutPage
@@ -7673,5 +7675,5 @@ endlocal
 exit 0
 rem End of installer, leave an empty line and do not change the line endings.
 rem Changing line endings from CRLF to LF will fail the empty line check.
-rem Total line count: 7678 (7677 without extra newline).
+rem Total line count: 7680 (7679 without extra newline).
 rem Made by Aarav Katariya with love and care...
