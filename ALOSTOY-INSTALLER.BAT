@@ -1563,6 +1563,7 @@ if "!ShowBanner!"=="Yes" if "!BannerShown!"=="False" (
     cls
     if "!AlwaysShowBanner!"=="Yes" set "BannerShown=False"
 )
+call :PowerShell_Helper "SetConsoleDimensions"
 if not defined database_std set "database_std=!Root!bin\hash_database\ALOSToy_v1.0_Standard.md5"
 if not defined database_stdext set "database_stdext=!Root!bin\hash_database\ALOSToy_v1.0_Standard_With_Extensions.md5"
 if not defined database_ext set "database_ext=!Root!bin\hash_database\ALOSToy_v1.0_Extended.md5"
@@ -1823,6 +1824,7 @@ if "!AcceptEULA!"=="0" (
 goto Collect_Ventoy
 :Collect_Ventoy
 cls
+call :PowerShell_Helper "SetConsoleDimensions"
 rem Remove existing hash variables if defined.
 if defined Actual_Ventoy_Hash set "Actual_Ventoy_Hash="
 if defined Expected_Ventoy_Hash set "Expected_Ventoy_Hash="
@@ -1955,6 +1957,7 @@ if "!Vtoy_DL_Mode!"=="0" (
 )
 :ChooseDrive
 cls
+call :PowerShell_Helper "SetConsoleDimensions"
 echo !CmdEchoing!
 cd "!Root!bin"
 call :WindowTitle "Choose a drive."
@@ -2184,6 +2187,7 @@ if "!errorlevel!"=="1" (
 )
 goto VentoyMenu
 :VentoyMenu
+call :PowerShell_Helper "SetConsoleDimensions"
 call :WindowTitle "LETS INSTALL OR UPDATE VENTOY"
 cls
 echo !CmdEchoing!
@@ -2599,6 +2603,7 @@ if exist "!File!" (
 )
 :Files
 cls
+call :PowerShell_Helper "SetConsoleDimensions"
 echo !CmdEchoing!
 call :WindowTitle "THERE ARE MISSING FILES"
 label !drivepath!: !label! >nul 2>&1
@@ -2895,6 +2900,7 @@ if !stdext_wins! lss 2 (
 )
 :End
 mode con: cols=!Columns! lines=!Lines!
+call :PowerShell_Helper "SetConsoleDimensions"
 rem Audible message to tell the user, "Installation finished!"
 start /b powershell -nop -nol -c "[Console]::Beep(1000, 1000)"
 cls
@@ -7658,7 +7664,7 @@ if ($Selection -cin $ValidLanguages) {
     Exit 0
 }
 Write-Output '__INVALID__'
-Exit 27
+Exit 4
 :Post_LanguageValidation
 :PS_DisableQuickEdit
 $QEOff = [AppDomain]::CurrentDomain.DefineDynamicAssembly(4,1).DefineDynamicModule(2,$False).DefineType(0)
@@ -7671,9 +7677,67 @@ $Arguments = '/c cd /d "' + $env:Root + '" & call "' + $env:FullScript + '" I_QE
 Start-Process -FilePath cmd.exe -ArgumentList $Arguments -NoNewWindow
 Exit
 :Post_PS_DisableQuickEdit
+:SetBufferSize
+$CSharpCode = @'
+using System;
+using System.Runtime.InteropServices;
+public static class ConsoleBuffer
+{
+    [StructLayout(LayoutKind.Sequential)]
+    public struct COORD
+    {
+        public short X;
+        public short Y;
+        public COORD(short x, short y)
+        {
+            X = x;
+            Y = y;
+        }
+    }
+    [StructLayout(LayoutKind.Sequential)]
+    public struct SMALL_RECT
+    {
+        public short Left;
+        public short Top;
+        public short Right;
+        public short Bottom;
+    }
+    [DllImport("kernel32.dll", SetLastError = true)]
+    public static extern IntPtr GetStdHandle(int nStdHandle);
+    [DllImport("kernel32.dll", SetLastError = true)]
+    public static extern bool SetConsoleScreenBufferSize(
+        IntPtr hConsoleOutput,
+        COORD dwSize
+    );
+    [DllImport("kernel32.dll", SetLastError = true)]
+    public static extern bool SetConsoleWindowInfo(
+        IntPtr hConsoleOutput,
+        bool bAbsolute,
+        ref SMALL_RECT lpConsoleWindow
+    );
+}
+'@
+Add-Type -TypeDefinition $CSharpCode
+$Handle = [ConsoleBuffer]::GetStdHandle(-11)
+function Test-Win32Result {
+    param(
+        [bool]$Success,
+        [string]$Operation
+    )
+    if (-not $Success) { throw [System.ComponentModel.Win32Exception]::new([Runtime.InteropServices.Marshal]::GetLastWin32Error(), $Operation) }
+}
+$BufferSize = [ConsoleBuffer+COORD]::new(120, 9999)
+Test-Win32Result ([ConsoleBuffer]::SetConsoleScreenBufferSize($Handle, $BufferSize)) "SetConsoleScreenBufferSize failed."
+$WindowSize = [ConsoleBuffer+SMALL_RECT]::new()
+$WindowSize.Left = 0
+$WindowSize.Top = 0
+$WindowSize.Right = 119
+$WindowSize.Bottom = 29
+Test-Win32Result ([ConsoleBuffer]::SetConsoleWindowInfo($Handle, $true, [ref]$WindowSize))  "SetConsoleWindowInfo failed."
+:Post_SetBufferSize
 endlocal
 exit 0
 rem End of installer, leave an empty line and do not change the line endings.
 rem Changing line endings from CRLF to LF will fail the empty line check.
-rem Total line count: 7680 (7679 without extra newline).
+rem Total line count: 7744 (7743 without extra newline).
 rem Made by Aarav Katariya with love and care...
