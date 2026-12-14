@@ -2619,7 +2619,7 @@ if /i "!product!"=="Standard" (
     echo Downloading standard version... This will take a long time...
     for /l %%X in (1,1,4) do (
         if not exist "!Root!\files\ALOSToy_v1.0_STD_Part_%%X.7z" (
-            aria2c_!Arch!.exe -d"!Root!files" -o ALOSToy_v1.0_STD_Part_%%X.7z  --max-connection-per-server=16 --split=16 --file-allocation=none --log="aria2c_download.log" --continue=true "https://archive.org/download/alostoy-v1.0-standard/ALOSToy_v1.0_STD_Part_%%X.7z" >> "!logfile!" 2>&1
+            aria2c_!Arch!.exe -d"!Root!files" -o ALOSToy_v1.0_STD_Part_%%X.7z  --max-connection-per-server=16 --split=16 --file-allocation=none --log="aria2c_download.log" --continue=true "https://archive.org/download/alostoy-v1.0-standard/ALOSToy_v1.0_STD_Part_%%X.7z"
             if "%%X"=="1" call :Hashing "!Root!files\ALOSToy_v1.0_STD_Part_1.7z" "!STHashA!"
             if "%%X"=="2" call :Hashing "!Root!files\ALOSToy_v1.0_STD_Part_2.7z" "!STHashB!"
             if "%%X"=="3" call :Hashing "!Root!files\ALOSToy_v1.0_STD_Part_3.7z" "!STHashC!"
@@ -2630,7 +2630,7 @@ if /i "!product!"=="Standard" (
         echo Downloading extensions... This will take a long time...
         for /l %%J in (1,1,2) do (
             if not exist "!Root!files\Extensions_For_ALOSToy_v1.0_STD_Part_%%J.7z" (
-                aria2c_!Arch!.exe -d"!Root!files" -o Extensions_For_ALOSToy_v1.0_STD_Part_%%J.7z --max-connection-per-server=16 --split=16 --file-allocation=none --log="aria2c_download.log" --continue=true "https://archive.org/download/alostoy-v1.0-extensions/Extensions_For_ALOSToy_v1.0_STD_Part_%%J.7z" >> "!logfile!" 2>&1
+                aria2c_!Arch!.exe -d"!Root!files" -o Extensions_For_ALOSToy_v1.0_STD_Part_%%J.7z --max-connection-per-server=16 --split=16 --file-allocation=none --log="aria2c_download.log" --continue=true "https://archive.org/download/alostoy-v1.0-extensions/Extensions_For_ALOSToy_v1.0_STD_Part_%%J.7z"
                 if "%%J"=="1" call :Hashing "!Root!files\Extensions_For_ALOSToy_v1.0_STD_Part_1.7z" "!STHashE!"
                 if "%%J"=="2" call :Hashing "!Root!files\Extensions_For_ALOSToy_v1.0_STD_Part_2.7z" "!STHashF!"
             )
@@ -2657,7 +2657,7 @@ if /i "!product!"=="Standard" (
     echo Downloading extended version... This will take a long time...
     for /l %%X in (1,1,8) do (
         if not exist "!Root!\files\ALOSToy_v1.0_EXT_Part_%%X.7z" (
-            aria2c_!Arch!.exe -d"!Root!files" -o ALOSToy_v1.0_EXT_Part_%%X.7z --max-connection-per-server=16 --split=16 --file-allocation=none --log="aria2c_download.log" --continue=true "https://archive.org/download/alostoy-v1.0-extended/ALOSToy_v1.0_EXT_Part_%%X.7z" >> "!logfile!" 2>&1
+            aria2c_!Arch!.exe -d"!Root!files" -o ALOSToy_v1.0_EXT_Part_%%X.7z --max-connection-per-server=16 --split=16 --file-allocation=none --log="aria2c_download.log" --continue=true "https://archive.org/download/alostoy-v1.0-extended/ALOSToy_v1.0_EXT_Part_%%X.7z"
             if "%%X"=="1" call :Hashing "!Root!files\ALOSToy_v1.0_EXT_Part_1.7z" "!EXHashA!"
             if "%%X"=="2" call :Hashing "!Root!files\ALOSToy_v1.0_EXT_Part_2.7z" "!EXHashB!"
             if "%%X"=="3" call :Hashing "!Root!files\ALOSToy_v1.0_EXT_Part_3.7z" "!EXHashC!"
@@ -3846,7 +3846,7 @@ if "!errorlevel!"=="1" (
     goto InstallGuide5
 ) else if "!errorlevel!"=="2" (
     cls
-    for /f "delims= " %%I in ('powershell -nop -nol -c "Add-Type -AssemblyName PresentationFramework; [System.Windows.MessageBox]::Show('The image is hosted on Google Drive.',$env:Program,'OKCancel','Info')"') do (if /i "%%I"=="OK" start https://bit.ly/4bPND4x)
+    for /f "delims= " %%I in ('powershell -nop -nol -c "Add-Type -AssemblyName PresentationFramework; [System.Windows.MessageBox]::Show('The image is hosted on Google Drive.',$env:Program,'OKCancel','Info')"') do (if /i "%%I"=="OK" start https://bit.ly/49SpM2r)
     goto InstallGuide4
 ) else if "!errorlevel!"=="3" (
     call :PageFlipBack
@@ -7733,7 +7733,7 @@ $WindowSize.Left = 0
 $WindowSize.Top = 0
 $WindowSize.Right = 119
 $WindowSize.Bottom = 29
-Test-Win32Result ([ConsoleBuffer]::SetConsoleWindowInfo($Handle, $true, [ref]$WindowSize))  "SetConsoleWindowInfo failed."
+Test-Win32Result ([ConsoleBuffer]::SetConsoleWindowInfo($Handle, $true, [ref]$WindowSize)) "SetConsoleWindowInfo failed."
 :Post_SetBufferSize
 endlocal
 exit 0
