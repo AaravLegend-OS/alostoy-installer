@@ -173,7 +173,7 @@ if "!Script!" neq "ALOSTOY-INSTALLER.BAT" exit 1
 rem Define the author.
 set "Author=Aarav Katariya"
 rem Define the version. (Will always remain in 1.X.X.X format.)
-set "Version=1.0.3.6"
+set "Version=1.0.4.0"
 set "UserTypedLang=0"
 rem Define the main url. ALWAYS HTTPS, NEVER HTTP.
 set UserRepo=AaravLegend-OS/alostoy-installer
@@ -350,6 +350,10 @@ set "ShowHelp=0"
 set "RedoInstall=No"
 set "Firmware="
 set "PartitionScheme="
+rem ==============================================
+rem This variable is only used in the about menu.
+set "UpdateCount=21"
+rem ==============================================
 rem Get windows build number.
 for /f "tokens=2 delims=[]" %%A in ('ver') do (
     for /f "tokens=3,4 delims=." %%B in ("%%A") do (
@@ -1563,6 +1567,7 @@ if "!ShowBanner!"=="Yes" if "!BannerShown!"=="False" (
     cls
     if "!AlwaysShowBanner!"=="Yes" set "BannerShown=False"
 )
+call :WindowTitle "PLEASE WAIT FOR THE BUTTONS TO INITIALISE"
 call :PowerShell_Helper "SetConsoleDimensions"
 if not defined database_std set "database_std=!Root!bin\hash_database\ALOSToy_v1.0_Standard.md5"
 if not defined database_stdext set "database_stdext=!Root!bin\hash_database\ALOSToy_v1.0_Standard_With_Extensions.md5"
@@ -1627,9 +1632,8 @@ if "!ResetVars!"=="1" (
     set "ResetVars=0"
     cls
 )
-call :WindowTitle "PLEASE WAIT FOR THE BUTTONS TO INITIALISE"
 call :PowerShell_Helper "Installer-Choices" || exit 1
-call Button 1 3 F2 "Install ALOSToy Standard" 30 3 F2 "Install ALOSToy Extended" 59 3 F5 "Install Extensions + ALOSToy Standard (Currently !InstallExtensions!)" 3 7 F3 "Verify Your Installation" 75 7 F4 "Quit Program" 32 7 F6 "Delete Leftover Verification Databases" 92 7 F1 "View The Source Code"  X _Var_Box _Var_Hover
+call Button 1 3 F2 "Install ALOSToy Standard" 30 3 F2 "Install ALOSToy Extended" 59 3 F5 "Install Extensions + ALOSToy Standard (Currently !InstallExtensions!)" 4 7 F3 "Verify Your Installation" 76 7 F4 "Quit Program" 33 7 F6 "Delete Leftover Verification Databases" 93 7 F1 "View The Source Code"  X _Var_Box _Var_Hover
 echo.
 echo.
 echo.
@@ -1663,13 +1667,7 @@ if "!errorlevel!"=="1" (
     goto Del_Verification_DBs
 ) else if "!errorlevel!"=="7" (
     cls
-    call :WindowTitle "VIEWING THE SOURCE CODE"
-    echo This is your time to view the source code. !Script! will open in notepad and you can read or edit this installer.
-    echo If you find flaws, report them to me please on Github via the issues.
-    start /max /wait notepad.exe "!Root!!Script!"
-    echo.
-    echo Finished looking inside. Returning to main menu...
-    timeout /t 1 /NOBREAK >nul
+    call :PowerShell_Helper "EditorLauncher"
     goto Main
 ) else if "!errorlevel!"=="18" (
     call :WindowTitle "RELAUNCHING"
@@ -4056,7 +4054,7 @@ if "!errorlevel!"=="1" (
 )
 :InstallGuide10
 call :InstallHelpTitle 10
-echo EXTRA FUNCTIONS OF ALOSTOY ON THE MAIN MENU:
+echo EXTRA MAIN MENU FUNCTIONS:
 echo.
 echo 	VERIFY YOUR INSTALLATION:
 echo.
@@ -4076,8 +4074,8 @@ echo 	TOGGLE EXTENSIONS FOR ALOSTOY STANDARD:
 echo.
 echo 	Click on the "Install Extensions + ALOSToy Standard (Currently !InstallExtensions!)"
 echo 	button and then it will return to the main menu saying Currently True.
-echo 	Then proceed on clicking "Install ALOSToy Standard" to continue. Click
-echo 	it again to disable the extension installation.
+echo 	Then proceed on clicking "Install ALOSToy Standard" to continue with
+echo 	extensions. Click it again to disable the extension installation.
 echo.
 choice /c BE /n /m "Turn back a page or exit? (Note: You have reached the end of the guide.) [B or E]"
 if "!errorlevel!"=="1" (
@@ -4197,7 +4195,7 @@ goto :eof
 cls
 call :WindowTitle "UPDATING FROM V!VERSION! TO V!NEWEST!..."
 echo ========================================================================================================================
-echo ================================ Updating !Program!... (!DATE! !TIME!) ================================
+echo ============================================== Updating !Program! ==============================================
 echo ========================================================================================================================
 set "Timestamp=!DATE!-!TIME!"
 set "Timestamp=!Timestamp:/=-!"
@@ -4451,7 +4449,7 @@ if /i "!Actual_Ventoy_Hash!"=="!Expected_Ventoy_Hash!" (
 :InstallerTitle
 cls
 echo ========================================================================================================================
-echo ================================ Starting !Program!... (!D! !T!) ================================
+echo ============================================== Starting !Program! ==============================================
 echo ========================================================================================================================
 if "!GPLNotice!"=="1" if "!EXISTS!"=="1" (
     type "!FILE!"
@@ -4492,7 +4490,7 @@ goto :eof
 :LicenceHasher
 rem Maintain the integrity of the licence files. The GNU GPL licences forbid
 rem editing the documents. "Everyone is permitted to copy and distribute
-rem verbatim copies of this licence document, but changing it is not allowed."
+rem verbatim copies of this license document, but changing it is not allowed."
 rem DO NOT ASK ME TO REMOVE THIS IN ISSUES OR COMMENTS! I WILL NOT RESPOND!
 set "ARE=0"
 if /i "%~1"=="AfterRedownload" set "ARE=1"
@@ -4909,7 +4907,7 @@ DISCLAIMER:
 #>
 Clear-Host
 # Set our window title based on the header.
-$Host.UI.RawUI.WindowTitle = "$env:BaseHeader <-----> HASHING FILES..."
+$Host.UI.RawUI.WindowTitle = "Administrator:  $env:BaseHeader <-----> HASHING FILES..."
 Write-Host "Hashing Files..." -ForegroundColor Yellow
 $Root = $env:Root
 # Make a big hashtable.
@@ -6989,7 +6987,7 @@ Title=The story of ALOSToy and the installer.
 Body=The ${env:program} is developed by ${env:Author} as a way to install the ALOSToy bootable toolkit onto a USB drive. It is a Windows Batch Script with embedded PowerShell, which pushes the program beyond regular batch scripting.
 [Page3]
 Title=About ${env:Author}.
-Body=${env:Author} started building the ${env:program} all the way back in July 2025 after finishing ALOSToy Standard and Extended. ${env:Author} realised that he needed to build an installer for everyone to use. So he spent a year to build the first version and publish it onto GitHub at: ${env:InstallerRepo}. On 26th May 2026, ${env:Author} published the first version of ALOSToy Installer to the public under the GNU GPLv3 licence. Before this, ${env:Author} is very interested in computers and technology (and he still is), lives in the United Kingdom and is in Year 10 of high school. Since then, ${env:Author} has published seventeen updates to the ${env:Program}.
+Body=${env:Author} started building the ${env:Program} all the way back in July 2025 after finishing ALOSToy Standard and Extended. ${env:Author} realised that he needed to build an installer for everyone to use, so that they can install ALOSToy onto their USB drives. He spent a year to build the first version and publish it onto GitHub at: ${env:InstallerRepo}. On 26th May 2026, ${env:Author} published the first version of ALOSToy Installer to the public under the GNU GPLv3 licence. Before this, ${env:Author} is very interested in computers and technology (and he still is), lives in the United Kingdom and is in Year 10 of high school. Since then, ${env:Author} has published ${env:UpdateCount} updates to the ${env:Program}.
 "@
     }
     'fr' {
@@ -7015,7 +7013,7 @@ Title=L'histoire d'ALOSToy et du programme d'installation.
 Body=Le programme ${env:program} a été développé par ${env:Author} afin de permettre l'installation de la boîte à outils amorçable ALOSToy sur une clé USB. Il s'agit d'un script batch Windows intégrant PowerShell, ce qui lui confère des capacités allant au-delà de celles d'un simple script batch classique.
 [Page3]
 Title=À propos de ${env:Author}.
-Body=${env:Author} a commencé à développer le ${env:program} dès juillet 2025, après avoir terminé ALOSToy Standard et Extended. ${env:Author} s'est rendu compte qu'il devait créer un programme d'installation accessible à tous. Il a donc passé un an à développer la première version et à la publier sur GitHub à l'adresse suivante: ${env:InstallerRepo}. Le 26 mai 2026, ${env:Author} a rendu publique la première version d'ALOSToy Installer sous licence GNU GPLv3. Avant cela, ${env:Author} s'intéressait beaucoup aux ordinateurs et à la technologie (ce qui est toujours le cas), vivait au Royaume-Uni et était en 10e année au lycée. Depuis lors, ${env:Author} a publié dix-sept mises à jour du ${env:Program}.
+Body=${env:Author} a commencé à développer le ${env:Program} dès juillet 2025, après avoir terminé ALOSToy Standard et Extended. ${env:Author} s'est rendu compte qu'il devait créer un programme d'installation accessible à tous, afin que chacun puisse installer ALOSToy sur sa clé USB. Il a passé un an à développer la première version et à la publier sur GitHub à l'adresse suivante : ${env:InstallerRepo}. Le 26 mai 2026, ${env:Author} a rendu publique la première version d’ALOSToy Installer sous licence GNU GPLv3. Avant cela, ${env:Author} s'intéressait beaucoup aux ordinateurs et à la technologie (ce qui est toujours le cas), vivait au Royaume-Uni et était en 10e année au lycée. Depuis lors, ${env:Author} a publié ${env:UpdateCount} mises à jour du ${env:Program}.
 "@
     }
     'de' {
@@ -7041,7 +7039,7 @@ Title=Die Geschichte von ALOSToy und dem Installationsprogramm.
 Body=Das ${env:program} wurde von ${env:Author} entwickelt, um das bootfähige ALOSToy-Toolkit auf einem USB-Stick zu installieren. Es handelt sich um ein Windows-Batch-Skript mit eingebetteter PowerShell, wodurch das Programm über die Möglichkeiten eines gewöhnlichen Batch-Skripts hinausgeht.
 [Page3]
 Title=Über ${env:Author}.
-Body=${env:Author} begann bereits im Juli 2025 mit der Entwicklung von ${env:program}, nachdem er ALOSToy Standard und Extended fertiggestellt hatte. ${env:Author} erkannte, dass er ein Installationsprogramm erstellen musste, das jeder nutzen kann. Also verbrachte er ein Jahr damit, die erste Version zu entwickeln und sie auf GitHub unter folgendem Link zu veröffentlichen: ${env:InstallerRepo}. Am 26. Mai 2026 veröffentlichte ${env:Author} die erste Version des ALOSToy-Installers unter der GNU GPLv3-Lizenz. Zuvor interessierte sich ${env:Author} sehr für Computer und Technik (was er auch heute noch tut), lebt im Vereinigten Königreich und besucht die 10. Klasse der High School. Seitdem hat ${env:Author} siebzehn Updates für das ${env:Program} veröffentlicht.
+Body=${env:Author} begann bereits im Juli 2025 mit der Entwicklung von ${env:Program}, nachdem er ALOSToy Standard und Extended fertiggestellt hatte. ${env:Author} erkannte, dass er ein Installationsprogramm erstellen musste, das jeder nutzen kann, um ALOSToy auf seinen USB-Sticks zu installieren. Er verbrachte ein Jahr damit, die erste Version zu entwickeln und sie auf GitHub unter ${env:InstallerRepo} zu veröffentlichen. Am 26. Mai 2026 veröffentlichte ${env:Author} die erste Version des ALOSToy-Installers unter der GNU GPLv3-Lizenz. Zuvor interessierte sich ${env:Author} sehr für Computer und Technik (was er nach wie vor tut), lebt im Vereinigten Königreich und besucht die 10. Klasse der Sekundarstufe. Seitdem hat ${env:Author} ${env:UpdateCount} Aktualisierungen für das ${env:Program} veröffentlicht.
 "@
     }
     'es' {
@@ -7067,7 +7065,7 @@ Title=La historia de ALOSToy y el instalador.
 Body=El programa ${env:program} ha sido desarrollado por ${env:Author} para instalar el kit de herramientas de arranque ALOSToy en una memoria USB. Se trata de un script por lotes de Windows con PowerShell integrado, lo que amplía las capacidades del programa más allá de las de un script por lotes convencional.
 [Page3]
 Title=Acerca de ${env:Author}.
-Body=${env:Author} empezó a desarrollar el ${env:program} allá por julio de 2025, tras terminar ALOSToy Standard y Extended. ${env:Author} se dio cuenta de que necesitaba crear un instalador para que todo el mundo pudiera utilizarlo. Así que dedicó un año a desarrollar la primera versión y a publicarla en GitHub en: ${env:InstallerRepo}. El 26 de mayo de 2026, ${env:Author} publicó la primera versión de ALOSToy Installer bajo la licencia GNU GPLv3. Antes de esto, ${env:Author} sentía un gran interés por los ordenadores y la tecnología (y aún lo siente), vive en el Reino Unido y cursa el 10.º curso de secundaria. Desde entonces, ${env:Author} ha publicado diecisiete actualizaciones del ${env:Program}.
+Body=${env:Author} comenzó a desarrollar el ${env:Program} allá por julio de 2025, tras terminar ALOSToy Standard y Extended. ${env:Author} se dio cuenta de que necesitaba crear un instalador que pudiera utilizar todo el mundo, para que pudieran instalar ALOSToy en sus memorias USB. Dedicó un año a desarrollar la primera versión y a publicarla en GitHub en: ${env:InstallerRepo}. El 26 de mayo de 2026, ${env:Author} publicó la primera versión de ALOSToy Installer bajo la licencia GNU GPLv3. Antes de esto, ${env:Author} sentía un gran interés por los ordenadores y la tecnología (y aún lo siente), vive en el Reino Unido y cursa el 10.º curso de secundaria. Desde entonces, ${env:Author} ha publicado ${env:UpdateCount} actualizaciones del ${env:Program}.
 "@
     }
     'it' {
@@ -7093,7 +7091,7 @@ Title=La storia di ALOSToy e del programma di installazione.
 Body=Il programma ${env:program} è stato sviluppato da ${env:Author} per consentire l'installazione del toolkit avviabile ALOSToy su una chiavetta USB. Si tratta di uno script batch di Windows con PowerShell integrato, il che lo rende molto più di un semplice script batch.
 [Page3]
 Title=Informazioni su ${env:Author}.
-Body=${env:Author} ha iniziato a sviluppare il ${env:program} nel lontano luglio 2025, dopo aver completato ALOSToy Standard ed Extended. ${env:Author} si è reso conto che era necessario creare un programma di installazione che tutti potessero utilizzare. Ha quindi dedicato un anno alla realizzazione della prima versione, pubblicandola su GitHub all'indirizzo: ${env:InstallerRepo}. Il 26 maggio 2026, ${env:Author} ha reso pubblica la prima versione di ALOSToy Installer sotto licenza GNU GPLv3. Prima di allora, ${env:Author} era molto interessato ai computer e alla tecnologia (e lo è tuttora), vive nel Regno Unito e frequenta il decimo anno di scuola superiore. Da allora, ${env:Author} ha pubblicato diciassette aggiornamenti del ${env:Program}.
+Body=${env:Author} ha iniziato a sviluppare ${env:Program} nel lontano luglio 2025, dopo aver completato ALOSToy Standard ed Extended. ${env:Author} si è reso conto che era necessario creare un programma di installazione accessibile a tutti, in modo che chiunque potesse installare ALOSToy sulle proprie chiavette USB. Ha impiegato un anno per sviluppare la prima versione e pubblicarla su GitHub all'indirizzo: ${env:InstallerRepo}. Il 26 maggio 2026, ${env:Author} ha reso pubblica la prima versione di ALOSToy Installer sotto licenza GNU GPLv3. Prima di allora, ${env:Author} era molto interessato ai computer e alla tecnologia (e lo è tuttora), vive nel Regno Unito e frequenta il decimo anno di scuola superiore. Da allora, ${env:Author} ha pubblicato ${env:UpdateCount} aggiornamenti al ${env:Program}.
 "@
     }
     'ja' {
@@ -7119,7 +7117,7 @@ Title=ALOSToyとインストーラーの物語。
 Body=${env:program}は、ALOSToyブート可能ツールキットをUSBドライブにインストールするための手段として、${env:Author}によって開発されました。これはPowerShellが組み込まれたWindowsバッチスクリプトであり、通常のバッチスクリプトの枠を超えた機能を備えています。
 [Page3]
 Title=${env:Author}について。
-Body=${env:Author}は、ALOSToy StandardおよびExtendedの開発を終えた後、2025年7月に${env:program}の開発を開始しました。${env:Author}は、誰もが利用できるインストーラーを作成する必要があることに気づきました。そこで、1年をかけて最初のバージョンを開発し、GitHubの ${env:InstallerRepo}。に公開しました。2026年5月26日、${env:Author}はALOSToy Installerの最初のバージョンを、GNU GPLv3ライセンスの下で一般に公開しました。それ以前、${env:Author}はコンピュータやテクノロジーに非常に興味を持っており（現在もそうです）、イギリスに住み、高校の10年生でした。それ以来、${env:Author}は${env:Program}に対して17回のアップデートを公開してきました。
+Body=${env:Author}は、ALOSToy StandardおよびExtendedの開発を終えた後、2025年7月に${env:Program}の開発を開始しました。${env:Author}は、誰もがALOSToyをUSBドライブにインストールできるように、誰もが利用できるインストーラーを作成する必要があることに気づきました。彼は1年をかけて最初のバージョンを開発し、GitHubの${env:InstallerRepo}に公開しました。2026年5月26日、${env:Author}はALOSToyインストーラーの最初のバージョンを、GNU GPLv3ライセンスの下で一般に公開しました。それ以前、${env:Author}はコンピュータやテクノロジーに非常に興味を持っていました（現在もそうです）。彼はイギリスに住んでおり、高校の10年生です。それ以来、${env:Author}は${env:Program}に対して${env:UpdateCount}回のアップデートを公開してきました。
 "@
     }
     'ko' {
@@ -7145,7 +7143,7 @@ Title=ALOSToy와 설치 담당자의 이야기.
 Body=${env:program}은 ${env:Author}가 ALOSToy 부팅 가능 툴킷을 USB 드라이브에 설치할 수 있도록 개발한 프로그램입니다. 이 프로그램은 PowerShell이 내장된 Windows 배치 스크립트로, 일반적인 배치 스크립트의 한계를 뛰어넘는 기능을 제공합니다.
 [Page3]
 Title=${env:Author}에 대하여.
-Body=${env:Author}는 ALOSToy Standard와 Extended를 완성한 후, 2025년 7월부터 ${env:program} 개발을 시작했습니다. ${env:Author}는 누구나 사용할 수 있는 설치 프로그램을 만들어야 한다는 것을 깨달았습니다. 그래서 그는 1년 동안 첫 번째 버전을 개발하여 GitHub의 다음 위치에 공개했습니다: ${env:InstallerRepo}. 2026년 5월 26일, ${env:Author}는 ALOSToy Installer의 첫 번째 버전을 GNU GPLv3 라이선스 하에 공개했습니다. 그 전까지 ${env:Author}는 컴퓨터와 기술에 큰 관심을 가지고 있었으며(지금도 여전히 그렇습니다), 영국에 거주하며 고등학교 10학년에 재학 중이었습니다. 그 이후로 ${env:Author}는 ${env:Program}에 대해 17차례의 업데이트를 공개했습니다.
+Body=${env:Author}는 ALOSToy Standard와 Extended를 완성한 후, 2025년 7월부터 ${env:Program} 개발을 시작했습니다. ${env:Author}는 누구나 USB 드라이브에 ALOSToy를 설치할 수 있도록 설치 프로그램을 만들어야 한다는 점을 깨달았습니다. 그는 1년 동안 첫 번째 버전을 개발하여 GitHub(${env:InstallerRepo})에 공개했습니다. 2026년 5월 26일, ${env:Author}는 GNU GPLv3 라이선스 하에 ALOSToy 설치 프로그램의 첫 번째 버전을 공개했습니다. 그 전까지 ${env:Author}는 컴퓨터와 기술에 큰 관심을 가지고 있었으며(지금도 여전히 그렇습니다), 영국에 거주하며 고등학교 10학년에 재학 중이었습니다. 그 이후로 ${env:Author}는 ${env:Program}에 대해 ${env:UpdateCount}회의 업데이트를 공개했습니다.
 "@
     }
     default { exit 1 }
@@ -7677,7 +7675,7 @@ $Arguments = '/c cd /d "' + $env:Root + '" & call "' + $env:FullScript + '" I_QE
 Start-Process -FilePath cmd.exe -ArgumentList $Arguments -NoNewWindow
 Exit
 :Post_PS_DisableQuickEdit
-:SetBufferSize
+:SetConsoleDimensions
 $CSharpCode = @'
 using System;
 using System.Runtime.InteropServices;
@@ -7734,10 +7732,464 @@ $WindowSize.Top = 0
 $WindowSize.Right = 119
 $WindowSize.Bottom = 29
 Test-Win32Result ([ConsoleBuffer]::SetConsoleWindowInfo($Handle, $true, [ref]$WindowSize)) "SetConsoleWindowInfo failed."
-:Post_SetBufferSize
+:Post_SetConsoleDimensions
+:EditorLauncher
+Clear-Host
+$Script = $env:Script
+$FullScript = $env:FullScript
+function Set-WindowTitle {
+    param(
+        [Parameter(Mandatory)]
+        [string]$WindowTitle
+    )
+    # Mimick the Command Prompt's title command by appending "Administrator:  " to the window title.
+    $global:Host.UI.RawUI.WindowTitle = "Administrator:  $env:BaseHeader <-----> $WindowTitle"
+}
+Set-WindowTitle -WindowTitle "CHECKING VARIABLES..."
+$EL_REGKEY = 'HKCU:\Environment'
+if (-not (Test-Path -LiteralPath $EL_REGKEY)) { New-Item -Path $EL_REGKEY -Force | Out-Null }
+if (-not $env:EL_DEFAULT_EDITOR) { $env:EL_DEFAULT_EDITOR = Get-ItemPropertyValue -LiteralPath $EL_REGKEY -Name 'DEFAULT_EDITOR' -ErrorAction SilentlyContinue }
+if (-not $env:EL_DEFAULT_EDITOR) {
+    $env:EL_DEFAULT_EDITOR = 'Notepad'
+    New-ItemProperty -LiteralPath $EL_REGKEY -Name 'DEFAULT_EDITOR' -Value 'Notepad' -PropertyType String -Force | Out-Null
+}
+if ($env:EL_DEFAULT_EDITOR -eq 'Custom') { if (-not $env:EL_CUSTOM_EDITOR) { $env:EL_CUSTOM_EDITOR = Get-ItemPropertyValue -LiteralPath $EL_REGKEY -Name 'CUSTOM_EDITOR' -ErrorAction SilentlyContinue } } else { $env:EL_CUSTOM_EDITOR = '' }
+if (($env:EL_DEFAULT_EDITOR -eq 'Custom') -and -not $env:EL_CUSTOM_EDITOR) { $env:EL_DEFAULT_EDITOR = 'Notepad' }
+$EL_EDITORS = @(
+    [PSCustomObject]@{
+        Name = 'Windows Notepad'
+        Key = 'Notepad'
+        Exe = 'notepad.exe'
+        Search = 'Windows Notepad'
+        Path = $null
+    }
+    [PSCustomObject]@{
+        Name = 'Notepad++'
+        Key = 'Notepad++'
+        Exe = 'notepad++.exe'
+        Search = 'Notepad++'
+        Path = $null
+    }
+    [PSCustomObject]@{
+        Name = 'Visual Studio Code'
+        Key = 'VSCode'
+        Exe = 'Code.exe'
+        Search = 'Visual Studio Code'
+        Path = $null
+    }
+    [PSCustomObject]@{
+        Name = 'Visual Studio Code Insiders'
+        Key = 'VSCodeInsiders'
+        Exe = 'Code - Insiders.exe'
+        Search = 'Visual Studio Code Insiders'
+        Path = $null
+    }
+    [PSCustomObject]@{
+        Name = 'Sublime Text'
+        Key = 'SublimeText'
+        Exe = 'subl.exe'
+        Search = 'Sublime Text'
+        Path = $null
+    }
+    [PSCustomObject]@{
+        Name = 'Vim'
+        Key = 'Vim'
+        Exe = 'vim.exe'
+        Search = 'Vim'
+        Path = $null
+    }
+    [PSCustomObject]@{
+        Name = 'gVim'
+        Key = 'gVim'
+        Exe = 'gvim.exe'
+        Search = 'Vim'
+        Path = $null
+    }
+    [PSCustomObject]@{
+        Name = 'Emacs'
+        Key = 'Emacs'
+        Exe = 'emacs.exe'
+        Search = 'Emacs'
+        Path = $null
+    }
+    [PSCustomObject]@{
+        Name = 'Geany'
+        Key = 'Geany'
+        Exe = 'geany.exe'
+        Search = 'Geany'
+        Path = $null
+    }
+    [PSCustomObject]@{
+        Name = 'Kate'
+        Key = 'Kate'
+        Exe = 'kate.exe'
+        Search = 'Kate'
+        Path = $null
+    }
+    [PSCustomObject]@{
+        Name = 'PSPad'
+        Key = 'PSPad'
+        Exe = 'PSPad.exe'
+        Search = 'PSPad'
+        Path = $null
+    }
+    [PSCustomObject]@{
+        Name = 'UltraEdit'
+        Key = 'UltraEdit'
+        Exe = 'uedit64.exe'
+        Search = 'UltraEdit'
+        Path = $null
+    }
+    [PSCustomObject]@{
+        Name = 'EmEditor'
+        Key = 'EmEditor'
+        Exe = 'emeditor.exe'
+        Search = 'EmEditor'
+        Path = $null
+    }
+    [PSCustomObject]@{
+        Name = 'TextPad'
+        Key = 'TextPad'
+        Exe = 'TextPad.exe'
+        Search = 'TextPad'
+        Path = $null
+    }
+    [PSCustomObject]@{
+        Name = 'AkelPad'
+        Key = 'AkelPad'
+        Exe = 'AkelPad.exe'
+        Search = 'AkelPad'
+        Path = $null
+    }
+)
+function Wait-EL { Pause }
+function Show-ELDisplay {
+    param([int]$ID)
+    $Editor = $EL_EDITORS[$ID - 1]
+    if ($Editor.Path -and (Test-Path -LiteralPath $Editor.Path -PathType Leaf)) { Write-Host "[$ID] $($Editor.Name) - [AVAILABLE]" } else { Write-Host "[$ID] $($Editor.Name) - [NOT INSTALLED]" }
+}
+function Find-ELEditor {
+    param(
+        [string]$Exe,
+        [string]$Search
+    )
+    foreach ($Command in (Get-Command $Exe -CommandType Application -ErrorAction SilentlyContinue)) { if ($Command) { return $Command.Source } }
+    $RegistryRoots = @(
+        @{ Hive = [Microsoft.Win32.Registry]::CurrentUser;  Path = 'SOFTWARE\Microsoft\Windows\CurrentVersion\App Paths';             Type = 0 }
+        @{ Hive = [Microsoft.Win32.Registry]::LocalMachine; Path = 'SOFTWARE\Microsoft\Windows\CurrentVersion\App Paths';             Type = 0 }
+        @{ Hive = [Microsoft.Win32.Registry]::LocalMachine; Path = 'SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\App Paths'; Type = 0 }
+        @{ Hive = [Microsoft.Win32.Registry]::CurrentUser;  Path = 'SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall';             Type = 1 }
+        @{ Hive = [Microsoft.Win32.Registry]::LocalMachine; Path = 'SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall';             Type = 1 }
+        @{ Hive = [Microsoft.Win32.Registry]::LocalMachine; Path = 'SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall'; Type = 1 }
+    )
+    foreach ($Entry in $RegistryRoots) {
+        try {
+            $Root = $Entry.Hive.OpenSubKey($Entry.Path)
+            if (-not $Root) { continue }
+            try {
+                if ($Entry.Type -eq 0) {
+                    $Key = $Root.OpenSubKey($Exe)
+                    if (-not $Key) { continue }
+                    try {
+                        $Candidate = $Key.GetValue('')
+                        if (-not $Candidate) { continue }
+                        $Candidate = [Environment]::ExpandEnvironmentVariables(([string]$Candidate).Trim('"'))
+                        if ([IO.File]::Exists($Candidate)) { return [IO.Path]::GetFullPath($Candidate) }
+                    }
+                    finally { $Key.Dispose() }
+                    continue
+                }
+                foreach ($SubKeyName in $Root.GetSubKeyNames()) {
+                    try {
+                        $Key = $Root.OpenSubKey($SubKeyName)
+                        if (-not $Key) { continue }
+                        try {
+                            $DisplayName = $Key.GetValue('DisplayName')
+                            if ([string]$DisplayName -notlike "*$Search*") { continue }
+                            $Candidate = $Key.GetValue('InstallLocation')
+                            if ($Candidate) {
+                                $Candidate = [Environment]::ExpandEnvironmentVariables(([string]$Candidate).Trim())
+                                if ([IO.Path]::GetFileName($Candidate) -ieq $Exe -and [IO.File]::Exists($Candidate)) { return [IO.Path]::GetFullPath($Candidate) }
+                            }
+                            $Candidate = $Key.GetValue('DisplayIcon')
+                            if (-not $Candidate) { continue }
+                            $Candidate = [Environment]::ExpandEnvironmentVariables(([string]$Candidate).Trim())
+                            if ($Candidate -match '^"([^"]+\.exe)"') { $Candidate = $Matches[1] }
+                            elseif ($Candidate -match '^(.+?\.exe)(?:,\s*-?\d+)?$') { $Candidate = $Matches[1] }
+                            elseif ([IO.Directory]::Exists($Candidate)) { continue }
+                            elseif ([IO.Path]::GetExtension($Candidate) -ine '.exe') { continue }
+                            if ([IO.Path]::GetFileName($Candidate) -ieq $Exe -and [IO.File]::Exists($Candidate)) { return [IO.Path]::GetFullPath($Candidate) }
+                        }
+                        finally { $Key.Dispose() }
+                    }
+                    catch { continue }
+                }
+            }
+            finally { $Root.Dispose() }
+        }
+        catch { continue }
+    }
+    $SearchRoots = [System.Collections.Generic.List[string]]::new()
+    $SeenRoots = [System.Collections.Generic.HashSet[string]]::new([StringComparer]::OrdinalIgnoreCase)
+    $PossibleRoots = @($env:ProgramFiles; ${env:ProgramFiles(x86)}; $env:ProgramW6432; "$env:LOCALAPPDATA\Programs"; $env:APPDATA; $env:ProgramData; "$env:USERPROFILE\Applications"; "$env:USERPROFILE\Programs"; "$env:SystemDrive\Applications"; "$env:SystemDrive\Apps"; "$env:SystemDrive\Tools")
+    foreach ($Root in $PossibleRoots) { if (($Root -and [IO.Directory]::Exists($Root)) -and ($SeenRoots.Add($Root))) { $SearchRoots.Add($Root) } }
+    foreach ($Root in $SearchRoots) {
+        $Found = Get-ChildItem -LiteralPath $Root -Filter $Exe -File -Recurse -ErrorAction SilentlyContinue | Select-Object -First 1
+        if ($Found) { return $Found.FullName }
+    }
+    return $null
+}
+function Update-ELEditors {
+    Clear-Host
+    Set-WindowTitle -WindowTitle "SEARCHING FOR EDITORS..."
+    Write-Host ''
+    Write-Host '============================================================'
+    Write-Host '              RELOADING THE LIST OF EDITORS...'
+    Write-Host '============================================================'
+    Write-Host ''
+    Write-Host 'This can take a long time... Hint: More installed editors. = Wait less for this to finish!'
+    Write-Host 'Sorry for the inconvenience.'
+    Write-Host ''
+    foreach ($Editor in $EL_EDITORS) {
+        Set-WindowTitle "SEARCHING FOR $($Editor.Name)..."
+        Write-Host "Searching for $($Editor.Name)..."
+        $Editor.Path = Find-ELEditor -Exe $Editor.Exe -Search $Editor.Search
+    }
+}
+function Save-ELConfig {
+    Set-WindowTitle -WindowTitle "SAVING PREFERENCE..."
+    try {
+        New-ItemProperty -LiteralPath $EL_REGKEY -Name 'DEFAULT_EDITOR' -Value $env:EL_DEFAULT_EDITOR -PropertyType String -Force -ErrorAction Stop | Out-Null
+        New-ItemProperty -LiteralPath $EL_REGKEY -Name 'CUSTOM_EDITOR' -Value $env:EL_CUSTOM_EDITOR -PropertyType String -Force -ErrorAction Stop | Out-Null
+        return $true
+    } catch { return $false }
+}
+function Start-ELEditor {
+    if (-not (Test-Path -LiteralPath $EL_SELECTED_PATH -PathType Leaf)) {
+        Write-Host ''
+        Write-Host 'ERROR: The editor executable no longer exists.'
+        Wait-EL
+        Update-ELEditors
+        return
+    }
+    Clear-Host
+    Set-WindowTitle -WindowTitle "VIEWING SOURCE CODE..."
+    Write-Host @"
+Now you have chosen to use "${EL_SELECTED_NAME}", $Script
+will open up in your selected editor and you can view the source code,
+edit the source code, or even copy parts of the code into your program,
+as long as you release the entire source code of your program under the
+GNU GPLv3 licence.
+
+If any bugs or problems are found, report it immediately on GitHub issues.
+Any security vulnerabilities? Escalate the report to my email address
+immediately.
+"@
+    try { Start-Process -FilePath $EL_SELECTED_PATH -ArgumentList "$FullScript" -Wait -ErrorAction Stop } catch {
+        Write-Host ''
+        Write-Host 'ERROR: Unable to launch editor.'
+        Write-Host $_.Exception.Message
+        Wait-EL
+        return $false
+    }
+}
+function Start-ELCustom {
+    if ($env:EL_DEFAULT_EDITOR -ne 'Custom') {
+        Write-Host ''
+        Write-Host 'ERROR: Custom editor is not the configured default.'
+        Wait-EL
+        return
+    }
+    if (-not $env:EL_CUSTOM_EDITOR) {
+        $EL_SELECTED_PATH = Join-Path $env:SystemRoot 'System32\notepad.exe'
+        if (-not (Test-Path -LiteralPath $EL_SELECTED_PATH)) { $EL_SELECTED_PATH = Join-Path $env:SystemRoot 'notepad.exe' }
+        $EL_SELECTED_NAME = 'Windows Notepad'
+        Start-ELEditor
+        return
+    }
+    if (-not (Test-Path -LiteralPath $env:EL_CUSTOM_EDITOR -PathType Leaf)) {
+        Write-Host ''
+        Write-Host 'ERROR: Custom editor executable does not exist.'
+        Wait-EL
+        return
+    }
+    $EL_SELECTED_PATH = $env:EL_CUSTOM_EDITOR
+    $EL_SELECTED_NAME = 'Custom editor'
+    Start-ELEditor
+}
+function Set-ELCustomEditor {
+    Clear-Host
+    Set-WindowTitle -WindowTitle "CHOOSING CUSTOM EDITOR..."
+    $InputPath = Read-Host @'
+============================================================
+                 CUSTOM EDITOR CONFIGURATION
+============================================================
+
+Enter the FULL executable path.
+
+Example:
+C:\Tools\MyEditor\MyEditor.exe
+
+Enter it here
+'@
+    if ([string]::IsNullOrWhiteSpace($InputPath)) { return }
+    $InputPath = $InputPath.Trim().Trim('"')
+    try { $InputPath = [IO.Path]::GetFullPath($InputPath) } catch {
+        Write-Host ''
+        Write-Host 'ERROR: Invalid executable path.'
+        Wait-EL
+        return
+    }
+    if ([IO.Path]::GetExtension($InputPath) -ine '.exe') {
+        Write-Host ''
+        Write-Host 'ERROR: The selected file must be an EXE.'
+        Wait-EL
+        return
+    }
+    if (-not (Test-Path -LiteralPath $InputPath -PathType Leaf)) {
+        Write-Host ''
+        Write-Host 'ERROR: Executable not found.'
+        Wait-EL
+        return
+    }
+    $env:EL_CUSTOM_EDITOR = $InputPath
+    $env:EL_DEFAULT_EDITOR = 'Custom'
+    if (-not (Save-ELConfig)) {
+        Write-Host ''
+        Write-Host 'ERROR: Unable to save registry configuration.'
+        Wait-EL
+        return
+    }
+    Set-WindowTitle -WindowTitle "SAVED EDITOR PREFERENCE!"
+    Write-Host ''
+    Write-Host 'Custom editor successfully configured.'
+    Wait-EL
+}
+function Set-ELDefaultEditor {
+    Clear-Host
+    Set-WindowTitle -WindowTitle "CHOOSING DEFAULT EDITOR..."
+    Write-Host ''
+    Write-Host '============================================================'
+    Write-Host '                    DEFAULT EDITOR'
+    Write-Host '============================================================'
+    Write-Host ''
+    for ($N = 1; $N -le $EL_EDITORS.Count; $N++) { Show-ELDisplay -ID $N }
+    Write-Host ''
+    Write-Host '[16] Custom editor'
+    Write-Host '[0] Cancel'
+    Write-Host ''
+    $Selection = Read-Host 'Selection'
+    if ($Selection -eq '0') { return }
+    if ($Selection -eq '16') {
+        if (-not $env:EL_CUSTOM_EDITOR -or -not (Test-Path -LiteralPath $env:EL_CUSTOM_EDITOR -PathType Leaf)) {
+            Write-Host ''
+            Write-Host 'ERROR: Invalid or unavailable default editor.'
+            Wait-EL
+            return
+        }
+        $env:EL_DEFAULT_EDITOR = 'Custom'
+    } elseif (($Selection -match '^[1-9]\d*$') -and ([int]$Selection -ge 1) -and ([int]$Selection -le $EL_EDITORS.Count)) {
+        $Editor = $EL_EDITORS[[int]$Selection - 1]
+        if (-not $Editor.Path) {
+            Write-Host ''
+            Write-Host 'ERROR: Invalid or unavailable default editor.'
+            Wait-EL
+            return
+        }
+        $env:EL_DEFAULT_EDITOR = $Editor.Key
+    } else {
+        Write-Host ''
+        Write-Host 'ERROR: Invalid or unavailable default editor.'
+        Wait-EL
+        return
+    }
+    if (-not (Save-ELConfig)) {
+        Write-Host ''
+        Write-Host 'ERROR: Unable to save default editor.'
+        Wait-EL
+        return
+    }
+    Set-WindowTitle -WindowTitle "SUCCESSFULLY SAVED DEFAULT EDITOR!"
+    Write-Host ''
+    Write-Host 'Default editor successfully saved.'
+    Wait-EL
+}
+function Show-ELMenu {
+    [Console]::Beep(1000, 1000)
+    while ($true) {
+        Set-WindowTitle -WindowTitle "EDITOR MENU"
+        Clear-Host
+        Write-Host '============================================================'
+        Write-Host "EDITOR LAUNCHER (Default Editor: $env:EL_DEFAULT_EDITOR)"
+        Write-Host '============================================================'
+        Write-Host ''
+        for ($N = 1; $N -le $EL_EDITORS.Count; $N++) { Show-ELDisplay -ID $N }
+        Write-Host ''
+        if ($env:EL_DEFAULT_EDITOR -eq 'Custom') { if ($env:EL_CUSTOM_EDITOR) { if (Test-Path -LiteralPath $env:EL_CUSTOM_EDITOR -PathType Leaf) { Write-Host '[16] Custom editor                  [AVAILABLE]' } else { Write-Host '[16] Custom editor                  [INVALID PATH]' } } else { Write-Host '[16] Custom editor                  [NOT CONFIGURED]' } }
+        Write-Host '------------------------------------------------------------'
+        Write-Host 'OPTIONS'
+        Write-Host '------------------------------------------------------------'
+        Write-Host '[C] Configure custom editor'
+        Write-Host '[D] Set default editor'
+        Write-Host '[R] Refresh editor detection'
+        Write-Host '[0] Return to main menu'
+        Write-Host '------------------------------------------------------------'
+        Write-Host ''
+        $Selection = Read-Host 'Selection'
+        if ($Selection -eq '0') { return }
+        switch -CaseSensitive ($Selection) {
+            'C' {
+                Set-ELCustomEditor
+                continue
+            }
+            'D' {
+                Set-ELDefaultEditor
+                continue
+            }
+            'R' {
+                Update-ELEditors
+                continue
+            }
+            '16' {
+                Start-ELCustom
+                continue
+            }
+        }
+        if ($Selection -notmatch '^[1-9]\d*$') {
+            Set-WindowTitle -WindowTitle "NOT A VALID CHOICE"
+            Write-Host ''
+            Write-Host 'ERROR: Invalid selection.'
+            Wait-EL
+            continue
+        }
+        $ID = [int]$Selection
+        if (($ID -lt 1) -or ($ID -gt $EL_EDITORS.Count)) {
+            Set-WindowTitle -WindowTitle "NOT A VALID CHOICE"
+            Write-Host ''
+            Write-Host 'ERROR: Invalid selection.'
+            Wait-EL
+            continue
+        }
+        $Editor = $EL_EDITORS[$ID - 1]
+        $EL_SELECTED_PATH = $Editor.Path
+        $EL_SELECTED_NAME = $Editor.Name
+        if (-not $EL_SELECTED_PATH -or -not (Test-Path -LiteralPath $EL_SELECTED_PATH -PathType Leaf)) {
+            Set-WindowTitle -WindowTitle "EDITOR IS UNAVALIABLE"
+            Write-Host ''
+            Write-Host 'ERROR: Selected editor is unavailable.'
+            Wait-EL
+            continue
+        }
+        Start-ELEditor
+    }
+}
+Update-ELEditors
+Show-ELMenu
+Exit 0
+:Post_EditorLauncher
 endlocal
 exit 0
 rem End of installer, leave an empty line and do not change the line endings.
 rem Changing line endings from CRLF to LF will fail the empty line check.
-rem Total line count: 7744 (7743 without extra newline).
+rem Total line count: 8196 (8195 without extra newline).
 rem Made by Aarav Katariya with love and care...
