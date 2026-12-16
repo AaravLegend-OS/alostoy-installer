@@ -173,7 +173,7 @@ if "!Script!" neq "ALOSTOY-INSTALLER.BAT" exit 1
 rem Define the author.
 set "Author=Aarav Katariya"
 rem Define the version. (Will always remain in 1.X.X.X format.)
-set "Version=1.0.4.0"
+set "Version=1.0.4.1"
 set "UserTypedLang=0"
 rem Define the main url. ALWAYS HTTPS, NEVER HTTP.
 set UserRepo=AaravLegend-OS/alostoy-installer
@@ -1667,6 +1667,7 @@ if "!errorlevel!"=="1" (
     goto Del_Verification_DBs
 ) else if "!errorlevel!"=="7" (
     cls
+    call :WindowTitle "LOADING EDITOR LAUNCHER..."
     call :PowerShell_Helper "EditorLauncher"
     goto Main
 ) else if "!errorlevel!"=="18" (
@@ -7729,14 +7730,21 @@ Test-Win32Result ([ConsoleBuffer]::SetConsoleScreenBufferSize($Handle, $BufferSi
 $WindowSize = [ConsoleBuffer+SMALL_RECT]::new()
 $WindowSize.Left = 0
 $WindowSize.Top = 0
-$WindowSize.Right = 119
-$WindowSize.Bottom = 29
+$WindowSize.Right = 119 # It does Value + 1.
+$WindowSize.Bottom = 29 # It does Value + 1.
 Test-Win32Result ([ConsoleBuffer]::SetConsoleWindowInfo($Handle, $true, [ref]$WindowSize)) "SetConsoleWindowInfo failed."
 :Post_SetConsoleDimensions
 :EditorLauncher
-Clear-Host
+$ErrorActionPreference = 'Stop'
+Add-Type -AssemblyName PresentationFramework, PresentationCore, WindowsBase
+Add-Type -Name 'Console' -Namespace 'Interop' -MemberDefinition @"
+[DllImport("kernel32.dll")] public static extern IntPtr GetConsoleWindow();
+[DllImport("user32.dll")] public static extern bool ShowWindow(IntPtr hWnd, int nCmdShow);
+"@
 $Script = $env:Script
 $FullScript = $env:FullScript
+$ConsoleHandle = [Interop.Console]::GetConsoleWindow()
+if ($ConsoleHandle -ne [IntPtr]::Zero) { [void][Interop.Console]::ShowWindow($ConsoleHandle, 0) }
 function Set-WindowTitle {
     param(
         [Parameter(Mandatory)]
@@ -7756,130 +7764,31 @@ if (-not $env:EL_DEFAULT_EDITOR) {
 if ($env:EL_DEFAULT_EDITOR -eq 'Custom') { if (-not $env:EL_CUSTOM_EDITOR) { $env:EL_CUSTOM_EDITOR = Get-ItemPropertyValue -LiteralPath $EL_REGKEY -Name 'CUSTOM_EDITOR' -ErrorAction SilentlyContinue } } else { $env:EL_CUSTOM_EDITOR = '' }
 if (($env:EL_DEFAULT_EDITOR -eq 'Custom') -and -not $env:EL_CUSTOM_EDITOR) { $env:EL_DEFAULT_EDITOR = 'Notepad' }
 $EL_EDITORS = @(
-    [PSCustomObject]@{
-        Name = 'Windows Notepad'
-        Key = 'Notepad'
-        Exe = 'notepad.exe'
-        Search = 'Windows Notepad'
-        Path = $null
-    }
-    [PSCustomObject]@{
-        Name = 'Notepad++'
-        Key = 'Notepad++'
-        Exe = 'notepad++.exe'
-        Search = 'Notepad++'
-        Path = $null
-    }
-    [PSCustomObject]@{
-        Name = 'Visual Studio Code'
-        Key = 'VSCode'
-        Exe = 'Code.exe'
-        Search = 'Visual Studio Code'
-        Path = $null
-    }
-    [PSCustomObject]@{
-        Name = 'Visual Studio Code Insiders'
-        Key = 'VSCodeInsiders'
-        Exe = 'Code - Insiders.exe'
-        Search = 'Visual Studio Code Insiders'
-        Path = $null
-    }
-    [PSCustomObject]@{
-        Name = 'Sublime Text'
-        Key = 'SublimeText'
-        Exe = 'subl.exe'
-        Search = 'Sublime Text'
-        Path = $null
-    }
-    [PSCustomObject]@{
-        Name = 'Vim'
-        Key = 'Vim'
-        Exe = 'vim.exe'
-        Search = 'Vim'
-        Path = $null
-    }
-    [PSCustomObject]@{
-        Name = 'gVim'
-        Key = 'gVim'
-        Exe = 'gvim.exe'
-        Search = 'Vim'
-        Path = $null
-    }
-    [PSCustomObject]@{
-        Name = 'Emacs'
-        Key = 'Emacs'
-        Exe = 'emacs.exe'
-        Search = 'Emacs'
-        Path = $null
-    }
-    [PSCustomObject]@{
-        Name = 'Geany'
-        Key = 'Geany'
-        Exe = 'geany.exe'
-        Search = 'Geany'
-        Path = $null
-    }
-    [PSCustomObject]@{
-        Name = 'Kate'
-        Key = 'Kate'
-        Exe = 'kate.exe'
-        Search = 'Kate'
-        Path = $null
-    }
-    [PSCustomObject]@{
-        Name = 'PSPad'
-        Key = 'PSPad'
-        Exe = 'PSPad.exe'
-        Search = 'PSPad'
-        Path = $null
-    }
-    [PSCustomObject]@{
-        Name = 'UltraEdit'
-        Key = 'UltraEdit'
-        Exe = 'uedit64.exe'
-        Search = 'UltraEdit'
-        Path = $null
-    }
-    [PSCustomObject]@{
-        Name = 'EmEditor'
-        Key = 'EmEditor'
-        Exe = 'emeditor.exe'
-        Search = 'EmEditor'
-        Path = $null
-    }
-    [PSCustomObject]@{
-        Name = 'TextPad'
-        Key = 'TextPad'
-        Exe = 'TextPad.exe'
-        Search = 'TextPad'
-        Path = $null
-    }
-    [PSCustomObject]@{
-        Name = 'AkelPad'
-        Key = 'AkelPad'
-        Exe = 'AkelPad.exe'
-        Search = 'AkelPad'
-        Path = $null
-    }
+    [PSCustomObject]@{ Name = 'Windows Notepad'; Key = 'Notepad'; Exe = 'notepad.exe'; Search = 'Windows Notepad'; Path = $null }
+    [PSCustomObject]@{ Name = 'Notepad++'; Key = 'Notepad++'; Exe = 'notepad++.exe'; Search = 'Notepad++'; Path = $null }
+    [PSCustomObject]@{ Name = 'Visual Studio Code'; Key = 'VSCode'; Exe = 'Code.exe'; Search = 'Visual Studio Code'; Path = $null }
+    [PSCustomObject]@{ Name = 'Visual Studio Code Insiders'; Key = 'VSCodeInsiders'; Exe = 'Code - Insiders.exe'; Search = 'Visual Studio Code Insiders'; Path = $null }
+    [PSCustomObject]@{ Name = 'Sublime Text'; Key = 'SublimeText'; Exe = 'subl.exe'; Search = 'Sublime Text'; Path = $null }
+    [PSCustomObject]@{ Name = 'Vim'; Key = 'Vim'; Exe = 'vim.exe'; Search = 'Vim'; Path = $null }
+    [PSCustomObject]@{ Name = 'gVim'; Key = 'gVim'; Exe = 'gvim.exe'; Search = 'Vim'; Path = $null }
+    [PSCustomObject]@{ Name = 'Emacs'; Key = 'Emacs'; Exe = 'emacs.exe'; Search = 'Emacs'; Path = $null }
+    [PSCustomObject]@{ Name = 'Geany'; Key = 'Geany'; Exe = 'geany.exe'; Search = 'Geany'; Path = $null }
+    [PSCustomObject]@{ Name = 'Kate'; Key = 'Kate'; Exe = 'kate.exe'; Search = 'Kate'; Path = $null }
+    [PSCustomObject]@{ Name = 'PSPad'; Key = 'PSPad'; Exe = 'PSPad.exe'; Search = 'PSPad'; Path = $null }
+    [PSCustomObject]@{ Name = 'UltraEdit'; Key = 'UltraEdit'; Exe = 'uedit64.exe'; Search = 'UltraEdit'; Path = $null }
+    [PSCustomObject]@{ Name = 'EmEditor'; Key = 'EmEditor'; Exe = 'emeditor.exe'; Search = 'EmEditor'; Path = $null }
+    [PSCustomObject]@{ Name = 'TextPad'; Key = 'TextPad'; Exe = 'TextPad.exe'; Search = 'TextPad'; Path = $null }
+    [PSCustomObject]@{ Name = 'AkelPad'; Key = 'AkelPad'; Exe = 'AkelPad.exe'; Search = 'AkelPad'; Path = $null }
 )
-function Wait-EL { Pause }
-function Show-ELDisplay {
-    param([int]$ID)
-    $Editor = $EL_EDITORS[$ID - 1]
-    if ($Editor.Path -and (Test-Path -LiteralPath $Editor.Path -PathType Leaf)) { Write-Host "[$ID] $($Editor.Name) - [AVAILABLE]" } else { Write-Host "[$ID] $($Editor.Name) - [NOT INSTALLED]" }
-}
 function Find-ELEditor {
-    param(
-        [string]$Exe,
-        [string]$Search
-    )
+    param([string]$Exe, [string]$Search)
     foreach ($Command in (Get-Command $Exe -CommandType Application -ErrorAction SilentlyContinue)) { if ($Command) { return $Command.Source } }
     $RegistryRoots = @(
-        @{ Hive = [Microsoft.Win32.Registry]::CurrentUser;  Path = 'SOFTWARE\Microsoft\Windows\CurrentVersion\App Paths';             Type = 0 }
-        @{ Hive = [Microsoft.Win32.Registry]::LocalMachine; Path = 'SOFTWARE\Microsoft\Windows\CurrentVersion\App Paths';             Type = 0 }
+        @{ Hive = [Microsoft.Win32.Registry]::CurrentUser; Path = 'SOFTWARE\Microsoft\Windows\CurrentVersion\App Paths'; Type = 0 }
+        @{ Hive = [Microsoft.Win32.Registry]::LocalMachine; Path = 'SOFTWARE\Microsoft\Windows\CurrentVersion\App Paths'; Type = 0 }
         @{ Hive = [Microsoft.Win32.Registry]::LocalMachine; Path = 'SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\App Paths'; Type = 0 }
-        @{ Hive = [Microsoft.Win32.Registry]::CurrentUser;  Path = 'SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall';             Type = 1 }
-        @{ Hive = [Microsoft.Win32.Registry]::LocalMachine; Path = 'SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall';             Type = 1 }
+        @{ Hive = [Microsoft.Win32.Registry]::CurrentUser; Path = 'SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall'; Type = 1 }
+        @{ Hive = [Microsoft.Win32.Registry]::LocalMachine; Path = 'SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall'; Type = 1 }
         @{ Hive = [Microsoft.Win32.Registry]::LocalMachine; Path = 'SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall'; Type = 1 }
     )
     foreach ($Entry in $RegistryRoots) {
@@ -7895,8 +7804,7 @@ function Find-ELEditor {
                         if (-not $Candidate) { continue }
                         $Candidate = [Environment]::ExpandEnvironmentVariables(([string]$Candidate).Trim('"'))
                         if ([IO.File]::Exists($Candidate)) { return [IO.Path]::GetFullPath($Candidate) }
-                    }
-                    finally { $Key.Dispose() }
+                    } finally { $Key.Dispose() }
                     continue
                 }
                 foreach ($SubKeyName in $Root.GetSubKeyNames()) {
@@ -7919,42 +7827,536 @@ function Find-ELEditor {
                             elseif ([IO.Directory]::Exists($Candidate)) { continue }
                             elseif ([IO.Path]::GetExtension($Candidate) -ine '.exe') { continue }
                             if ([IO.Path]::GetFileName($Candidate) -ieq $Exe -and [IO.File]::Exists($Candidate)) { return [IO.Path]::GetFullPath($Candidate) }
-                        }
-                        finally { $Key.Dispose() }
-                    }
-                    catch { continue }
+                        } finally { $Key.Dispose() }
+                    } catch { continue }
                 }
-            }
-            finally { $Root.Dispose() }
-        }
-        catch { continue }
+            } finally { $Root.Dispose() }
+        } catch { continue }
     }
     $SearchRoots = [System.Collections.Generic.List[string]]::new()
     $SeenRoots = [System.Collections.Generic.HashSet[string]]::new([StringComparer]::OrdinalIgnoreCase)
     $PossibleRoots = @($env:ProgramFiles; ${env:ProgramFiles(x86)}; $env:ProgramW6432; "$env:LOCALAPPDATA\Programs"; $env:APPDATA; $env:ProgramData; "$env:USERPROFILE\Applications"; "$env:USERPROFILE\Programs"; "$env:SystemDrive\Applications"; "$env:SystemDrive\Apps"; "$env:SystemDrive\Tools")
-    foreach ($Root in $PossibleRoots) { if (($Root -and [IO.Directory]::Exists($Root)) -and ($SeenRoots.Add($Root))) { $SearchRoots.Add($Root) } }
+    foreach ($Root in $PossibleRoots) { if (($Root -and [IO.Directory]::Exists($Root)) -and $SeenRoots.Add($Root)) { $SearchRoots.Add($Root) } }
     foreach ($Root in $SearchRoots) {
         $Found = Get-ChildItem -LiteralPath $Root -Filter $Exe -File -Recurse -ErrorAction SilentlyContinue | Select-Object -First 1
         if ($Found) { return $Found.FullName }
     }
     return $null
 }
-function Update-ELEditors {
-    Clear-Host
-    Set-WindowTitle -WindowTitle "SEARCHING FOR EDITORS..."
-    Write-Host ''
-    Write-Host '============================================================'
-    Write-Host '              RELOADING THE LIST OF EDITORS...'
-    Write-Host '============================================================'
-    Write-Host ''
-    Write-Host 'This can take a long time... Hint: More installed editors. = Wait less for this to finish!'
-    Write-Host 'Sorry for the inconvenience.'
-    Write-Host ''
-    foreach ($Editor in $EL_EDITORS) {
-        Set-WindowTitle "SEARCHING FOR $($Editor.Name)..."
-        Write-Host "Searching for $($Editor.Name)..."
-        $Editor.Path = Find-ELEditor -Exe $Editor.Exe -Search $Editor.Search
+$EL_FIND_FUNCTION = (Get-Command Find-ELEditor -CommandType Function).Definition
+$EL_RUNSPACE_POOL = [RunspaceFactory]::CreateRunspacePool(1, [Math]::Min(6, [Math]::Max(2, $EL_EDITORS.Count)))
+$EL_RUNSPACE_POOL.ApartmentState = 'MTA'
+$EL_RUNSPACE_POOL.ThreadOptions = 'ReuseThread'
+$EL_RUNSPACE_POOL.Open()
+$global:ALOSTOY_EL_PENDING = New-Object System.Collections.ArrayList
+$script:EL_REFRESHING = $false
+$EL_EXIT_AFTER_LAUNCH = $false
+$EL_SELECTED_PATH = $null
+$EL_SELECTED_NAME = $null
+$Xaml = @"
+<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Editor Launcher"
+        Width="1000"
+        Height="800"
+        MinWidth="1000"
+        MinHeight="800"
+        WindowStartupLocation="CenterScreen"
+        ResizeMode="NoResize"
+        Background="{DynamicResource Bg}"
+        Foreground="{DynamicResource TextBrush}"
+        FontFamily="Segoe UI"
+        UseLayoutRounding="True">
+    <Window.Resources>
+        <Style TargetType="Button">
+            <Setter Property="Background" Value="{DynamicResource ControlBg}"/>
+            <Setter Property="Foreground" Value="{DynamicResource TextBrush}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource BorderBrushDark}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Padding" Value="14,9"/>
+            <Setter Property="Margin" Value="4"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="ButtonBorder"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                Padding="{TemplateBinding Padding}"
+                                CornerRadius="5">
+                            <ContentPresenter
+                                HorizontalAlignment="Center"
+                                VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="ButtonBorder"
+                                        Property="Background"
+                                        Value="{DynamicResource HoverBg}"/>
+                                <Setter Property="Foreground"
+                                        Value="{DynamicResource HoverText}"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter Property="Opacity" Value="0.45"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style TargetType="ListBox">
+            <Setter Property="Background" Value="{DynamicResource ControlBg}"/>
+            <Setter Property="Foreground" Value="{DynamicResource TextBrush}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource BorderBrushDark}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Padding" Value="5"/>
+            <Setter Property="ScrollViewer.HorizontalScrollBarVisibility" Value="Disabled"/>
+            <Setter Property="ScrollViewer.VerticalScrollBarVisibility" Value="Auto"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ListBox">
+                        <Border
+                            Background="{TemplateBinding Background}"
+                            BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="{TemplateBinding BorderThickness}"
+                            Padding="{TemplateBinding Padding}">
+                            <ScrollViewer
+                                Background="{DynamicResource ControlBg}"
+                                Focusable="False"
+                                CanContentScroll="True"
+                                HorizontalScrollBarVisibility="Disabled"
+                                VerticalScrollBarVisibility="Auto">
+                                <ItemsPresenter
+                                    KeyboardNavigation.DirectionalNavigation="Contained"/>
+                            </ScrollViewer>
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style TargetType="ListBoxItem">
+            <Setter Property="Padding" Value="10,9"/>
+            <Setter Property="Margin" Value="2"/>
+            <Setter Property="Foreground" Value="{DynamicResource TextBrush}"/>
+            <Setter Property="Background" Value="{DynamicResource ControlBg}"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ListBoxItem">
+                        <Border x:Name="ItemBorder"
+                                Background="{TemplateBinding Background}"
+                                CornerRadius="4"
+                                Padding="{TemplateBinding Padding}">
+                            <ContentPresenter/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsSelected" Value="True">
+                                <Setter TargetName="ItemBorder"
+                                        Property="Background"
+                                        Value="{DynamicResource HoverBg}"/>
+                                <Setter Property="Foreground"
+                                        Value="{DynamicResource HoverText}"/>
+                            </Trigger>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="ItemBorder"
+                                        Property="BorderBrush"
+                                        Value="{DynamicResource BorderBrushDark}"/>
+                                <Setter TargetName="ItemBorder"
+                                        Property="BorderThickness"
+                                        Value="1"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style TargetType="TextBox">
+            <Setter Property="Background" Value="{DynamicResource ControlBg}"/>
+            <Setter Property="Foreground" Value="{DynamicResource TextBrush}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource BorderBrushDark}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Padding" Value="9"/>
+        </Style>
+        <Style TargetType="{x:Type ComboBoxItem}">
+            <Setter Property="Background" Value="{DynamicResource ControlBg}"/>
+            <Setter Property="Foreground" Value="{DynamicResource TextBrush}"/>
+            <Setter Property="Padding" Value="8,6"/>
+            <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="{x:Type ComboBoxItem}">
+                        <Border x:Name="ItemBorder"
+                                Background="{TemplateBinding Background}"
+                                Padding="{TemplateBinding Padding}">
+                            <ContentPresenter
+                                x:Name="ItemContent"
+                                Content="{TemplateBinding Content}"
+                                ContentTemplate="{TemplateBinding ContentTemplate}"
+                                HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
+                                TextElement.Foreground="{TemplateBinding Foreground}"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsHighlighted" Value="True">
+                                <Setter TargetName="ItemBorder"
+                                        Property="Background"
+                                        Value="{DynamicResource HoverBg}"/>
+                                <Setter TargetName="ItemContent"
+                                        Property="TextElement.Foreground"
+                                        Value="{DynamicResource Bg}"/>
+                            </Trigger>
+                            <Trigger Property="IsSelected" Value="True">
+                                <Setter TargetName="ItemBorder"
+                                        Property="Background"
+                                        Value="{DynamicResource HoverBg}"/>
+                                <Setter TargetName="ItemContent"
+                                        Property="TextElement.Foreground"
+                                        Value="{DynamicResource Bg}"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="ItemBorder"
+                                        Property="Opacity"
+                                        Value="0.5"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style TargetType="{x:Type ComboBox}">
+            <Setter Property="Background" Value="{DynamicResource ControlBg}"/>
+            <Setter Property="Foreground" Value="{DynamicResource TextBrush}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource BorderBrushDark}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Padding" Value="5,3"/>
+            <Setter Property="HorizontalContentAlignment" Value="Left"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+            <Setter Property="ScrollViewer.HorizontalScrollBarVisibility" Value="Disabled"/>
+            <Setter Property="ScrollViewer.VerticalScrollBarVisibility" Value="Auto"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="{x:Type ComboBox}">
+                        <Grid>
+                            <Border x:Name="ComboBorder"
+                                    Background="{DynamicResource ControlBg}"
+                                    BorderBrush="{DynamicResource BorderBrushDark}"
+                                    BorderThickness="{TemplateBinding BorderThickness}">
+
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="26"/>
+                                    </Grid.ColumnDefinitions>
+                                    <ContentPresenter
+                                        Grid.Column="0"
+                                        Margin="{TemplateBinding Padding}"
+                                        HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                        VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
+                                        Content="{TemplateBinding SelectionBoxItem}"
+                                        ContentTemplate="{TemplateBinding SelectionBoxItemTemplate}"
+                                        ContentTemplateSelector="{TemplateBinding ItemTemplateSelector}"
+                                        IsHitTestVisible="False"
+                                        TextElement.Foreground="{DynamicResource TextBrush}"/>
+                                    <ToggleButton
+                                        Grid.Column="1"
+                                        Focusable="False"
+                                        Background="{DynamicResource ControlBg}"
+                                        BorderThickness="0"
+                                        IsChecked="{Binding IsDropDownOpen,
+                                            Mode=TwoWay,
+                                            RelativeSource={RelativeSource TemplatedParent}}"
+                                        ClickMode="Press">
+                                        <ToggleButton.Template>
+                                            <ControlTemplate TargetType="{x:Type ToggleButton}">
+                                                <Border Background="{DynamicResource ControlBg}">
+                                                    <Path
+                                                        Data="M 0 0 L 5 5 L 10 0"
+                                                        Stroke="{DynamicResource TextBrush}"
+                                                        StrokeThickness="1.5"
+                                                        HorizontalAlignment="Center"
+                                                        VerticalAlignment="Center"/>
+                                                </Border>
+                                            </ControlTemplate>
+                                        </ToggleButton.Template>
+                                    </ToggleButton>
+                                </Grid>
+                            </Border>
+                            <Popup
+                                x:Name="PART_Popup"
+                                Placement="Bottom"
+                                PlacementTarget="{Binding RelativeSource={RelativeSource TemplatedParent}}"
+                                IsOpen="{TemplateBinding IsDropDownOpen}"
+                                AllowsTransparency="True"
+                                Focusable="False"
+                                PopupAnimation="None">
+                                <Border
+                                    Background="{DynamicResource ControlBg}"
+                                    BorderBrush="{DynamicResource BorderBrushDark}"
+                                    BorderThickness="1"
+                                    MinWidth="{Binding ActualWidth,
+                                        RelativeSource={RelativeSource TemplatedParent}}">
+                                    <ScrollViewer
+                                        CanContentScroll="True"
+                                        MaxHeight="250"
+                                        Background="{DynamicResource ControlBg}">
+                                        <ItemsPresenter
+                                            KeyboardNavigation.DirectionalNavigation="Contained"/>
+                                    </ScrollViewer>
+                                </Border>
+                            </Popup>
+                        </Grid>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="ComboBorder"
+                                        Property="BorderThickness"
+                                        Value="2"/>
+                            </Trigger>
+                            <Trigger Property="IsDropDownOpen" Value="True">
+                                <Setter TargetName="ComboBorder"
+                                        Property="BorderThickness"
+                                        Value="2"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="ComboBorder"
+                                        Property="Opacity"
+                                        Value="0.5"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </Window.Resources>
+    <Grid Margin="24">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+        <DockPanel Grid.Row="0"
+                   LastChildFill="False"
+                   Margin="0,0,0,16">
+            <StackPanel DockPanel.Dock="Left">
+                <TextBlock
+                    Text="EDITOR LAUNCHER"
+                    FontSize="25"
+                    FontWeight="SemiBold"/>
+                <TextBlock
+                    x:Name="DefaultLabel"
+                    Text="Default editor: Notepad"
+                    FontSize="13"
+                    Margin="0,5,0,0"/>
+            </StackPanel>
+            <StackPanel
+                DockPanel.Dock="Right"
+                Orientation="Horizontal"
+                VerticalAlignment="Center">
+                <TextBlock
+                    Text="Theme"
+                    VerticalAlignment="Center"
+                    Margin="0,0,8,0"/>
+                <ComboBox
+                    x:Name="ThemeComboBox"
+                    Width="125"
+                    Height="32"
+                    SelectedIndex="2">
+                    <ComboBoxItem Content="Dark Theme"/>
+                    <ComboBoxItem Content="Light Theme"/>
+                    <ComboBoxItem Content="System Theme"/>
+                </ComboBox>
+            </StackPanel>
+        </DockPanel>
+        <Border
+            Grid.Row="1"
+            BorderBrush="{DynamicResource BorderBrushDark}"
+            BorderThickness="1"
+            CornerRadius="5"
+            Padding="12"
+            Margin="0,0,0,12">
+            <StackPanel>
+                <TextBlock
+                    Text="Choose an editor"
+                    FontSize="16"
+                    FontWeight="SemiBold"/>
+                <TextBlock
+                    Text="Select an available editor to open the installer source code."
+                    Margin="0,4,0,0"
+                    FontSize="12"/>
+            </StackPanel>
+        </Border>
+        <ListBox
+            x:Name="EditorList"
+            Grid.Row="2"
+            Background="{DynamicResource ControlBg}"
+            Foreground="{DynamicResource TextBrush}"
+            BorderBrush="{DynamicResource BorderBrushDark}"
+            SelectionMode="Single"/>
+        <StackPanel
+            Grid.Row="3"
+            Margin="0,12,0,4">
+            <TextBlock
+                x:Name="StatusText"
+                Text="Preparing editor detection..."
+                FontSize="12"
+                Margin="2,0,0,6"/>
+            <ProgressBar
+                x:Name="LoadingBar"
+                Height="7"
+                Minimum="0"
+                Maximum="100"
+                IsIndeterminate="True"
+                Visibility="Visible"/>
+            <ProgressBar
+                x:Name="RefreshProgress"
+                Height="4"
+                Minimum="0"
+                Maximum="15"
+                Value="0"
+                Visibility="Collapsed"
+                Margin="0,5,0,0"/>
+        </StackPanel>
+        <DockPanel
+            Grid.Row="4"
+            Margin="0,12,0,0"
+            LastChildFill="False">
+            <StackPanel
+                DockPanel.Dock="Left"
+                Orientation="Horizontal">
+                <Button
+                    x:Name="LaunchButton"
+                    Content="Launch selected editor"
+                    IsEnabled="False"/>
+                <Button
+                    x:Name="CustomButton"
+                    Content="Configure custom editor"/>
+                <Button
+                    x:Name="DefaultButton"
+                    Content="Set default editor"/>
+            </StackPanel>
+            <StackPanel
+                DockPanel.Dock="Right"
+                Orientation="Horizontal">
+                <Button
+                    x:Name="RefreshButton"
+                    Content="Refresh"/>
+                <Button
+                    x:Name="BackButton"
+                    Content="Return to main menu"/>
+            </StackPanel>
+        </DockPanel>
+    </Grid>
+</Window>
+"@
+$Reader = New-Object System.Xml.XmlNodeReader ([xml]$Xaml)
+$Window = [Windows.Markup.XamlReader]::Load($Reader)
+$EditorList = $Window.FindName('EditorList')
+$script:DefaultLabel = $Window.FindName('DefaultLabel')
+$StatusText = $Window.FindName('StatusText')
+$LoadingBar = $Window.FindName('LoadingBar')
+$script:RefreshProgress = $Window.FindName('RefreshProgress')
+$LaunchButton = $Window.FindName('LaunchButton')
+$CustomButton = $Window.FindName('CustomButton')
+$DefaultButton = $Window.FindName('DefaultButton')
+$RefreshButton = $Window.FindName('RefreshButton')
+$BackButton = $Window.FindName('BackButton')
+$ThemeComboBox = $Window.FindName('ThemeComboBox')
+function Get-SystemTheme {
+    try {
+        $Value = Get-ItemPropertyValue -Path 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize' -Name AppsUseLightTheme -ErrorAction Stop
+        if ($Value -eq 1) { return 'Light' }
+        return 'Dark'
+    } catch { return 'Dark' }
+}
+function Set-ThemeBrush {
+    param([string]$Key, [string]$Hex)
+    $Brush = [System.Windows.Media.BrushConverter]::new().ConvertFromString($Hex)
+    $Brush.Freeze()
+    $Window.Resources[$Key] = $Brush
+}
+$script:ThemeMode = 'Auto'
+function Apply-Theme {
+    $EffectiveTheme = if ($script:ThemeMode -eq 'Auto') { Get-SystemTheme } else { $script:ThemeMode }
+    if ($EffectiveTheme -eq 'Light') { $Palette = @{ Bg = '#FFFFFFFF'; ControlBg = '#FFFFFFFF'; TextBrush = '#FF000000'; BorderBrushDark = '#FF000000'; HoverBg = '#FF000000'; HoverText = '#FFFFFFFF' } } else { $Palette = @{ Bg = '#FF000000'; ControlBg = '#FF000000'; TextBrush = '#FFFFFFFF'; BorderBrushDark = '#FFFFFFFF'; HoverBg = '#FFFFFFFF'; HoverText = '#FF000000' } }
+    foreach ($Key in $Palette.Keys) { Set-ThemeBrush -Key $Key -Hex $Palette[$Key] }
+    $Window.Background = $Window.Resources['Bg']
+    $Window.Foreground = $Window.Resources['TextBrush']
+}
+function Update-ELDefaultLabel { $script:DefaultLabel.Text = "Default editor: $env:EL_DEFAULT_EDITOR" }
+function Update-ELList {
+    $EditorList.Items.Clear()
+    for ($Index = 0; $Index -lt $EL_EDITORS.Count; $Index++) {
+        $Editor = $EL_EDITORS[$Index]
+        $Available = [bool]($Editor.Path -and (Test-Path -LiteralPath $Editor.Path -PathType Leaf))
+        $Suffix = if ($Available) { '[AVAILABLE]' } else { '[NOT AVAILABLE]' }
+        $Item = New-Object System.Windows.Controls.ListBoxItem
+        $Item.Content = "$($Index + 1). $($Editor.Name) - $Suffix"
+        $Item.Tag = [PSCustomObject]@{ Type = 'BuiltIn'; Index = $Index }
+        [void]$EditorList.Items.Add($Item)
     }
+    $CustomState = if (-not $env:EL_CUSTOM_EDITOR) { '[NOT CONFIGURED]' } elseif (Test-Path -LiteralPath $env:EL_CUSTOM_EDITOR -PathType Leaf) { '[AVAILABLE]' } else { '[INVALID PATH]' }
+    $CustomItem = New-Object System.Windows.Controls.ListBoxItem
+    $CustomItem.Content = "$($EL_EDITORS.Count + 1). User defined editor. - $CustomState"
+    $CustomItem.Tag = [PSCustomObject]@{ Type = 'Custom'; Index = $EL_EDITORS.Count }
+    [void]$EditorList.Items.Add($CustomItem)
+    Update-ELDefaultLabel
+    $LaunchButton.IsEnabled = -not $script:EL_REFRESHING
+}
+function Start-ELRefresh {
+    if ($script:EL_REFRESHING) { return }
+    $script:EL_REFRESHING = $true
+    Set-WindowTitle -WindowTitle "SEARCHING FOR EDITORS..."
+    $EditorList.IsEnabled = $false
+    $LaunchButton.IsEnabled = $false
+    $RefreshButton.IsEnabled = $false
+    $global:ALOSTOY_EL_PENDING.Clear()
+    $script:EL_REFRESH_TOTAL = $EL_EDITORS.Count
+    $LoadingBar.Visibility = 'Visible'
+    $LoadingBar.IsIndeterminate = $true
+    $script:RefreshProgress.Visibility = 'Visible'
+    $script:RefreshProgress.IsIndeterminate = $false
+    $script:RefreshProgress.Minimum = 0
+    $script:RefreshProgress.Maximum = [Math]::Max(1, $script:EL_REFRESH_TOTAL)
+    $script:RefreshProgress.Value = 0
+    $StatusText.Text = "Starting editor searches... 0 of $script:EL_REFRESH_TOTAL completed (0%)."
+    for ($Index = 0; $Index -lt $EL_EDITORS.Count; $Index++) {
+        $Editor = $EL_EDITORS[$Index]
+        $PowerShell = [PowerShell]::Create()
+        $PowerShell.RunspacePool = $EL_RUNSPACE_POOL
+        $null = $PowerShell.AddScript({
+            param($FunctionText, $Exe, $Search)
+            $Finder = [scriptblock]::Create($FunctionText)
+            & $Finder -Exe $Exe -Search $Search
+        }).AddArgument($EL_FIND_FUNCTION).AddArgument($Editor.Exe).AddArgument($Editor.Search)
+        try {
+            $Handle = $PowerShell.BeginInvoke()
+            [void]$global:ALOSTOY_EL_PENDING.Add([PSCustomObject]@{
+                Index = $Index
+                PowerShell = $PowerShell
+                Handle = $Handle
+                Name = $Editor.Name
+            })
+        } catch {
+            $PowerShell.Dispose()
+            $EL_EDITORS[$Index].Path = $null
+        }
+    }
+    if ($global:ALOSTOY_EL_PENDING.Count -eq 0) {
+        $script:EL_REFRESHING = $false
+        $LoadingBar.Visibility = 'Collapsed'
+        $script:RefreshProgress.Value = $script:EL_REFRESH_TOTAL
+        $EditorList.IsEnabled = $true
+        $RefreshButton.IsEnabled = $true
+        $StatusText.Text = "Editor detection complete. $script:EL_REFRESH_TOTAL of $script:EL_REFRESH_TOTAL completed (100%)."
+        Update-ELList
+        return
+    }
+    $Timer.Start()
 }
 function Save-ELConfig {
     Set-WindowTitle -WindowTitle "SAVING PREFERENCE..."
@@ -7964,232 +8366,257 @@ function Save-ELConfig {
         return $true
     } catch { return $false }
 }
-function Start-ELEditor {
-    if (-not (Test-Path -LiteralPath $EL_SELECTED_PATH -PathType Leaf)) {
-        Write-Host ''
-        Write-Host 'ERROR: The editor executable no longer exists.'
-        Wait-EL
-        Update-ELEditors
-        return
-    }
-    Clear-Host
-    Set-WindowTitle -WindowTitle "VIEWING SOURCE CODE..."
-    Write-Host @"
-Now you have chosen to use "${EL_SELECTED_NAME}", $Script
-will open up in your selected editor and you can view the source code,
-edit the source code, or even copy parts of the code into your program,
-as long as you release the entire source code of your program under the
-GNU GPLv3 licence.
-
-If any bugs or problems are found, report it immediately on GitHub issues.
-Any security vulnerabilities? Escalate the report to my email address
-immediately.
-"@
-    try { Start-Process -FilePath $EL_SELECTED_PATH -ArgumentList "$FullScript" -Wait -ErrorAction Stop } catch {
-        Write-Host ''
-        Write-Host 'ERROR: Unable to launch editor.'
-        Write-Host $_.Exception.Message
-        Wait-EL
-        return $false
-    }
+function Show-ELMessage {
+    param([string]$Message)
+    [System.Windows.MessageBox]::Show($Window,$Message,$env:Program,[System.Windows.MessageBoxButton]::OK,[System.Windows.MessageBoxImage]::Information) | Out-Null
 }
-function Start-ELCustom {
-    if ($env:EL_DEFAULT_EDITOR -ne 'Custom') {
-        Write-Host ''
-        Write-Host 'ERROR: Custom editor is not the configured default.'
-        Wait-EL
+function Start-ELEditor {
+    param([string]$Path, [string]$Name)
+    Set-WindowTitle -WindowTitle "VIEWING SOURCE CODE..."
+    if (-not $Path -or -not (Test-Path -LiteralPath $Path -PathType Leaf)) {
+        Show-ELMessage 'ERROR: The editor executable no longer exists.'
+        Start-ELRefresh
         return
     }
-    if (-not $env:EL_CUSTOM_EDITOR) {
-        $EL_SELECTED_PATH = Join-Path $env:SystemRoot 'System32\notepad.exe'
-        if (-not (Test-Path -LiteralPath $EL_SELECTED_PATH)) { $EL_SELECTED_PATH = Join-Path $env:SystemRoot 'notepad.exe' }
-        $EL_SELECTED_NAME = 'Windows Notepad'
-        Start-ELEditor
-        return
+    $PreLaunchText = @"
+Now you have chosen to use "$Name", $Script will open up in your selected editor and you can view the source code, edit the source code, or even copy parts of the code into your program, as long as you release the entire source code of your program under the GNU GPLv3 licence.
+
+If any bugs or problems are found, report it immediately on GitHub issues. Any security vulnerabilities? Escalate the report to my email address immediately.
+"@
+    Show-ELMessage $PreLaunchText
+    try {
+        $Window.Hide()
+        Start-Process -FilePath $Path -ArgumentList "$FullScript" -ErrorAction Stop | Out-Null
+        $script:EL_EXIT_AFTER_LAUNCH = $true
+        $global:ALOSTOY_EL_WINDOW_STATE.DenyClose = $false
+        $Window.Close()
+    } catch {
+        $Window.Show()
+        Show-ELMessage ("ERROR: Unable to launch editor.`r`n" + $_.Exception.Message)
     }
-    if (-not (Test-Path -LiteralPath $env:EL_CUSTOM_EDITOR -PathType Leaf)) {
-        Write-Host ''
-        Write-Host 'ERROR: Custom editor executable does not exist.'
-        Wait-EL
-        return
-    }
-    $EL_SELECTED_PATH = $env:EL_CUSTOM_EDITOR
-    $EL_SELECTED_NAME = 'Custom editor'
-    Start-ELEditor
 }
 function Set-ELCustomEditor {
-    Clear-Host
     Set-WindowTitle -WindowTitle "CHOOSING CUSTOM EDITOR..."
-    $InputPath = Read-Host @'
-============================================================
-                 CUSTOM EDITOR CONFIGURATION
-============================================================
-
-Enter the FULL executable path.
-
-Example:
-C:\Tools\MyEditor\MyEditor.exe
-
-Enter it here
-'@
+    $Dialog = New-Object System.Windows.Window
+    $Dialog.Owner = $Window
+    $Dialog.Title = 'CUSTOM EDITOR CONFIGURATION'
+    $Dialog.Width = 620
+    $Dialog.Height = 250
+    $Dialog.WindowStartupLocation = 'CenterOwner'
+    $Dialog.ResizeMode = 'NoResize'
+    $Dialog.Background = $Window.Background
+    $Dialog.Foreground = $Window.Foreground
+    $Panel = New-Object System.Windows.Controls.StackPanel
+    $Panel.Margin = '18'
+    $Prompt = New-Object System.Windows.Controls.TextBlock
+    $Prompt.Text = "Enter the FULL executable path.`r`n`r`nExample:`r`nC:\Tools\MyEditor\MyEditor.exe"
+    $Prompt.Margin = '0,0,0,10'
+    $PathBox = New-Object System.Windows.Controls.TextBox
+    $PathBox.Margin = '0,0,0,12'
+    $PathBox.MinWidth = 560
+    $Actions = New-Object System.Windows.Controls.StackPanel
+    $Actions.Orientation = 'Horizontal'
+    $Actions.HorizontalAlignment = 'Right'
+    $OK = New-Object System.Windows.Controls.Button
+    $OK.Content = 'Save'
+    $OK.Width = 90
+    $Cancel = New-Object System.Windows.Controls.Button
+    $Cancel.Content = 'Cancel'
+    $Cancel.Width = 90
+    $OK.Add_Click({ $Dialog.DialogResult = $true; $Dialog.Close() })
+    $Cancel.Add_Click({ $Dialog.DialogResult = $false; $Dialog.Close() })
+    [void]$Actions.Children.Add($OK)
+    [void]$Actions.Children.Add($Cancel)
+    [void]$Panel.Children.Add($Prompt)
+    [void]$Panel.Children.Add($PathBox)
+    [void]$Panel.Children.Add($Actions)
+    $Dialog.Content = $Panel
+    Apply-Theme
+    $Dialog.Resources = $Window.Resources
+    if (-not ($Dialog.ShowDialog())) { return }
+    $InputPath = $PathBox.Text
     if ([string]::IsNullOrWhiteSpace($InputPath)) { return }
     $InputPath = $InputPath.Trim().Trim('"')
     try { $InputPath = [IO.Path]::GetFullPath($InputPath) } catch {
-        Write-Host ''
-        Write-Host 'ERROR: Invalid executable path.'
-        Wait-EL
+        Show-ELMessage 'ERROR: Invalid executable path.'
         return
     }
     if ([IO.Path]::GetExtension($InputPath) -ine '.exe') {
-        Write-Host ''
-        Write-Host 'ERROR: The selected file must be an EXE.'
-        Wait-EL
+        Show-ELMessage 'ERROR: The selected file must be an EXE.'
         return
     }
     if (-not (Test-Path -LiteralPath $InputPath -PathType Leaf)) {
-        Write-Host ''
-        Write-Host 'ERROR: Executable not found.'
-        Wait-EL
+        Show-ELMessage 'ERROR: Executable not found.'
         return
     }
     $env:EL_CUSTOM_EDITOR = $InputPath
     $env:EL_DEFAULT_EDITOR = 'Custom'
     if (-not (Save-ELConfig)) {
-        Write-Host ''
-        Write-Host 'ERROR: Unable to save registry configuration.'
-        Wait-EL
+        Show-ELMessage 'ERROR: Unable to save registry configuration.'
         return
     }
+    Update-ELList
     Set-WindowTitle -WindowTitle "SAVED EDITOR PREFERENCE!"
-    Write-Host ''
-    Write-Host 'Custom editor successfully configured.'
-    Wait-EL
+    Show-ELMessage 'Custom editor successfully configured.'
 }
 function Set-ELDefaultEditor {
-    Clear-Host
     Set-WindowTitle -WindowTitle "CHOOSING DEFAULT EDITOR..."
-    Write-Host ''
-    Write-Host '============================================================'
-    Write-Host '                    DEFAULT EDITOR'
-    Write-Host '============================================================'
-    Write-Host ''
-    for ($N = 1; $N -le $EL_EDITORS.Count; $N++) { Show-ELDisplay -ID $N }
-    Write-Host ''
-    Write-Host '[16] Custom editor'
-    Write-Host '[0] Cancel'
-    Write-Host ''
-    $Selection = Read-Host 'Selection'
-    if ($Selection -eq '0') { return }
-    if ($Selection -eq '16') {
+    $Selected = $EditorList.SelectedItem
+    if (-not $Selected) {
+        Show-ELMessage 'Select an editor first.'
+        return
+    }
+    if ($Selected.Tag.Type -eq 'Custom') {
         if (-not $env:EL_CUSTOM_EDITOR -or -not (Test-Path -LiteralPath $env:EL_CUSTOM_EDITOR -PathType Leaf)) {
-            Write-Host ''
-            Write-Host 'ERROR: Invalid or unavailable default editor.'
-            Wait-EL
+            Show-ELMessage 'ERROR: Invalid or unavailable default editor.'
             return
         }
         $env:EL_DEFAULT_EDITOR = 'Custom'
-    } elseif (($Selection -match '^[1-9]\d*$') -and ([int]$Selection -ge 1) -and ([int]$Selection -le $EL_EDITORS.Count)) {
-        $Editor = $EL_EDITORS[[int]$Selection - 1]
-        if (-not $Editor.Path) {
-            Write-Host ''
-            Write-Host 'ERROR: Invalid or unavailable default editor.'
-            Wait-EL
+    } else {
+        $Editor = $EL_EDITORS[$Selected.Tag.Index]
+        if (-not $Editor.Path -or -not (Test-Path -LiteralPath $Editor.Path -PathType Leaf)) {
+            Show-ELMessage 'ERROR: Invalid or unavailable default editor.'
             return
         }
         $env:EL_DEFAULT_EDITOR = $Editor.Key
-    } else {
-        Write-Host ''
-        Write-Host 'ERROR: Invalid or unavailable default editor.'
-        Wait-EL
-        return
     }
     if (-not (Save-ELConfig)) {
-        Write-Host ''
-        Write-Host 'ERROR: Unable to save default editor.'
-        Wait-EL
+        Show-ELMessage 'ERROR: Unable to save default editor.'
         return
     }
+    Update-ELDefaultLabel
     Set-WindowTitle -WindowTitle "SUCCESSFULLY SAVED DEFAULT EDITOR!"
-    Write-Host ''
-    Write-Host 'Default editor successfully saved.'
-    Wait-EL
+    Show-ELMessage 'Default editor successfully saved.'
 }
-function Show-ELMenu {
-    [Console]::Beep(1000, 1000)
-    while ($true) {
-        Set-WindowTitle -WindowTitle "EDITOR MENU"
-        Clear-Host
-        Write-Host '============================================================'
-        Write-Host "EDITOR LAUNCHER (Default Editor: $env:EL_DEFAULT_EDITOR)"
-        Write-Host '============================================================'
-        Write-Host ''
-        for ($N = 1; $N -le $EL_EDITORS.Count; $N++) { Show-ELDisplay -ID $N }
-        Write-Host ''
-        if ($env:EL_DEFAULT_EDITOR -eq 'Custom') { if ($env:EL_CUSTOM_EDITOR) { if (Test-Path -LiteralPath $env:EL_CUSTOM_EDITOR -PathType Leaf) { Write-Host '[16] Custom editor                  [AVAILABLE]' } else { Write-Host '[16] Custom editor                  [INVALID PATH]' } } else { Write-Host '[16] Custom editor                  [NOT CONFIGURED]' } }
-        Write-Host '------------------------------------------------------------'
-        Write-Host 'OPTIONS'
-        Write-Host '------------------------------------------------------------'
-        Write-Host '[C] Configure custom editor'
-        Write-Host '[D] Set default editor'
-        Write-Host '[R] Refresh editor detection'
-        Write-Host '[0] Return to main menu'
-        Write-Host '------------------------------------------------------------'
-        Write-Host ''
-        $Selection = Read-Host 'Selection'
-        if ($Selection -eq '0') { return }
-        switch -CaseSensitive ($Selection) {
-            'C' {
-                Set-ELCustomEditor
-                continue
-            }
-            'D' {
-                Set-ELDefaultEditor
-                continue
-            }
-            'R' {
-                Update-ELEditors
-                continue
-            }
-            '16' {
-                Start-ELCustom
-                continue
-            }
-        }
-        if ($Selection -notmatch '^[1-9]\d*$') {
-            Set-WindowTitle -WindowTitle "NOT A VALID CHOICE"
-            Write-Host ''
-            Write-Host 'ERROR: Invalid selection.'
-            Wait-EL
-            continue
-        }
-        $ID = [int]$Selection
-        if (($ID -lt 1) -or ($ID -gt $EL_EDITORS.Count)) {
-            Set-WindowTitle -WindowTitle "NOT A VALID CHOICE"
-            Write-Host ''
-            Write-Host 'ERROR: Invalid selection.'
-            Wait-EL
-            continue
-        }
-        $Editor = $EL_EDITORS[$ID - 1]
-        $EL_SELECTED_PATH = $Editor.Path
-        $EL_SELECTED_NAME = $Editor.Name
-        if (-not $EL_SELECTED_PATH -or -not (Test-Path -LiteralPath $EL_SELECTED_PATH -PathType Leaf)) {
-            Set-WindowTitle -WindowTitle "EDITOR IS UNAVALIABLE"
-            Write-Host ''
-            Write-Host 'ERROR: Selected editor is unavailable.'
-            Wait-EL
-            continue
-        }
-        Start-ELEditor
+function Invoke-ELSelected {
+    $Selected = $EditorList.SelectedItem
+    if (-not $Selected) {
+        Set-WindowTitle -WindowTitle "NOT A VALID CHOICE"
+        return
     }
+    if ($Selected.Tag.Type -eq 'Custom') {
+        if ($env:EL_DEFAULT_EDITOR -ne 'Custom') {
+            Set-WindowTitle -WindowTitle "NOT A VALID CHOICE"
+            Show-ELMessage 'ERROR: Custom editor is not the configured default.'
+            return
+        }
+        if (-not $env:EL_CUSTOM_EDITOR) {
+            $Fallback = Join-Path $env:SystemRoot 'notepad.exe'
+            if (-not (Test-Path -LiteralPath $Fallback)) { $Fallback = Join-Path $env:SystemRoot 'notepad.exe' }
+            Start-ELEditor -Path $Fallback -Name 'Windows Notepad'
+            return
+        }
+        if (-not (Test-Path -LiteralPath $env:EL_CUSTOM_EDITOR -PathType Leaf)) {
+            Set-WindowTitle -WindowTitle "EDITOR IS UNAVALIABLE"
+            Show-ELMessage 'ERROR: Custom editor executable does not exist.'
+            return
+        }
+        Start-ELEditor -Path $env:EL_CUSTOM_EDITOR -Name 'Custom editor'
+        return
+    }
+    $Editor = $EL_EDITORS[$Selected.Tag.Index]
+    if (-not $Editor.Path -or -not (Test-Path -LiteralPath $Editor.Path -PathType Leaf)) {
+        Set-WindowTitle -WindowTitle "EDITOR IS UNAVALIABLE"
+        Show-ELMessage 'ERROR: Selected editor is unavailable.'
+        return
+    }
+    Start-ELEditor -Path $Editor.Path -Name $Editor.Name
 }
-Update-ELEditors
-Show-ELMenu
+$ThemeComboBox.Add_SelectionChanged({
+    switch ($ThemeComboBox.SelectedIndex) {
+        0 { $script:ThemeMode = 'Dark' }
+        1 { $script:ThemeMode = 'Light' }
+        default { $script:ThemeMode = 'Auto' }
+    }
+    Apply-Theme
+})
+$EditorList.Add_SelectionChanged({ $LaunchButton.IsEnabled = ($null -ne $EditorList.SelectedItem) -and (-not $script:EL_REFRESHING) })
+$LaunchButton.Add_Click({ Invoke-ELSelected })
+$EditorList.Add_MouseDoubleClick({ Invoke-ELSelected })
+$CustomButton.Add_Click({ Set-ELCustomEditor })
+$DefaultButton.Add_Click({ Set-ELDefaultEditor })
+$RefreshButton.Add_Click({ Start-ELRefresh })
+$Window.Topmost = $true
+$Window.ShowInTaskbar = $false
+$Window.ResizeMode = [System.Windows.ResizeMode]::NoResize
+$Window.WindowStyle = [System.Windows.WindowStyle]::None
+$Window.WindowState = [System.Windows.WindowState]::Maximized
+$Window.Left = 0
+$Window.Top = 0
+$Window.Width = [System.Windows.SystemParameters]::PrimaryScreenWidth
+$Window.Height = [System.Windows.SystemParameters]::PrimaryScreenHeight
+$ThemeComboBox.InvalidateVisual()
+$ThemeComboBox.UpdateLayout()
+$global:ALOSTOY_EL_WINDOW_STATE = [pscustomobject]@{ DenyClose = $true }
+$BackButton.Add_Click({
+    $global:ALOSTOY_EL_WINDOW_STATE.DenyClose = $false
+    $Window.Close()
+})
+$Window.Add_Closing({
+    param($sender, $e)
+    $e.Cancel = $global:ALOSTOY_EL_WINDOW_STATE.DenyClose
+    if ((-not $e.Cancel) -and $EL_RUNSPACE_POOL) {
+        foreach ($Task in $global:ALOSTOY_EL_PENDING) {
+            try { if (-not $Task.Handle.IsCompleted) { $Task.PowerShell.Stop() } } catch {}
+            try { $Task.PowerShell.Dispose() } catch {}
+        }
+        try {
+            $EL_RUNSPACE_POOL.Close()
+            $EL_RUNSPACE_POOL.Dispose()
+        } catch {}
+    }
+})
+$Window.Add_Closed({ if ($ConsoleHandle -ne [IntPtr]::Zero) { [void][Interop.Console]::ShowWindow($ConsoleHandle, 1) } })
+$Timer = New-Object System.Windows.Threading.DispatcherTimer
+$Timer.Interval = [TimeSpan]::FromMilliseconds(150)
+$Timer.Add_Tick({
+    if (-not $script:EL_REFRESHING) {
+        $Timer.Stop()
+        return
+    }
+    foreach ($Task in @($global:ALOSTOY_EL_PENDING.ToArray())) {
+        if (-not $Task.Handle.IsCompleted) { continue }
+        try {
+            $Result = $Task.PowerShell.EndInvoke($Task.Handle)
+            $EL_EDITORS[$Task.Index].Path = [string]($Result | Select-Object -First 1)
+        } catch { $EL_EDITORS[$Task.Index].Path = $null } finally {
+            $Task.PowerShell.Dispose()
+            [void]$global:ALOSTOY_EL_PENDING.Remove($Task)
+        }
+    }
+    $Finished = $script:EL_REFRESH_TOTAL - $global:ALOSTOY_EL_PENDING.Count
+    $script:RefreshProgress.Value = $Finished
+    $Percentage = if ($script:EL_REFRESH_TOTAL -gt 0) { [math]::Round(($Finished / $script:EL_REFRESH_TOTAL) * 100) } else { 100 }
+    if ($global:ALOSTOY_EL_PENDING.Count -gt 0) {
+        $ActiveTask = $global:ALOSTOY_EL_PENDING[0]
+        Set-WindowTitle -WindowTitle "SEARCHING FOR $($ActiveTask.Name)..."
+        $StatusText.Text = "Searching for $($ActiveTask.Name)... $Finished of $script:EL_REFRESH_TOTAL completed (${Percentage}%)."
+    }
+    if ($global:ALOSTOY_EL_PENDING.Count -eq 0) {
+        $script:EL_REFRESHING = $false
+        $Timer.Stop()
+        $LoadingBar.Visibility = 'Collapsed'
+        $script:RefreshProgress.Value = $script:EL_REFRESH_TOTAL
+        $EditorList.IsEnabled = $true
+        $RefreshButton.IsEnabled = $true
+        $StatusText.Text = "Editor detection complete. $script:EL_REFRESH_TOTAL of $script:EL_REFRESH_TOTAL completed (100%)."
+        Set-WindowTitle -WindowTitle "EDITOR MENU"
+        Update-ELList
+    }
+})
+Apply-Theme
+Update-ELList
+$Window.Add_ContentRendered({
+    Set-WindowTitle -WindowTitle "EDITOR MENU"
+    Start-ELRefresh
+    $Timer.Start()
+})
+$null = $Window.ShowDialog()
 Exit 0
 :Post_EditorLauncher
 endlocal
 exit 0
 rem End of installer, leave an empty line and do not change the line endings.
 rem Changing line endings from CRLF to LF will fail the empty line check.
-rem Total line count: 8196 (8195 without extra newline).
+rem Total line count: 8623 (8622 without extra newline).
 rem Made by Aarav Katariya with love and care...
