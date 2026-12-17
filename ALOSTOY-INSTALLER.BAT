@@ -8386,7 +8386,7 @@ If any bugs or problems are found, report it immediately on GitHub issues. Any s
     Show-ELMessage $PreLaunchText
     try {
         $Window.Hide()
-        Start-Process -FilePath $Path -ArgumentList "$FullScript" -ErrorAction Stop | Out-Null
+        Start-Process -FilePath $Path -ArgumentList "$FullScript" -Wait -ErrorAction Stop | Out-Null
         $script:EL_EXIT_AFTER_LAUNCH = $true
         $global:ALOSTOY_EL_WINDOW_STATE.DenyClose = $false
         $Window.Close()
