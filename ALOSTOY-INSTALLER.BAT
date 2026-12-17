@@ -6436,15 +6436,16 @@ namespace Ventoy
 <Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="ALOSToy Disk Selection"
-        Width="880"
-        Height="650"
-        MinWidth="600"
-        MinHeight="450"
+        Width="900"
+        Height="700"
+        MinWidth="900"
+        MinHeight="700"
         WindowStartupLocation="CenterScreen"
         ResizeMode="NoResize"
         FontFamily="Segoe UI"
         Background="{DynamicResource Bg}"
         Foreground="{DynamicResource TextBrush}">
+        UseLayoutRounding="True">
     <Window.Resources>
         <SolidColorBrush x:Key="Bg" Color="#FF000000"/>
         <SolidColorBrush x:Key="ControlBg" Color="#FF000000"/>
@@ -7191,7 +7192,7 @@ $Pages = @(
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     Title="About ALOSToy Installer"
-    Width="1280"
+    Width="1300"
     Height="800"
     WindowStartupLocation="CenterScreen"
     Topmost="True"
@@ -7200,7 +7201,8 @@ $Pages = @(
     ResizeMode="NoResize"
     FontFamily="Segoe UI"
     Background="{DynamicResource Bg}"
-    Foreground="{DynamicResource TextBrush}">
+    Foreground="{DynamicResource TextBrush}"
+    UseLayoutRounding="True">
 <Window.Resources>
         <SolidColorBrush x:Key="Bg" Color="#FF000000"/>
         <SolidColorBrush x:Key="ControlBg" Color="#FF000000"/>
@@ -7853,15 +7855,18 @@ $script:EL_REFRESHING = $false
 $EL_EXIT_AFTER_LAUNCH = $false
 $EL_SELECTED_PATH = $null
 $EL_SELECTED_NAME = $null
-$Xaml = @"
+[xml]$Xaml = @"
 <Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="Editor Launcher"
         Width="1000"
-        Height="800"
+        Height="700"
         MinWidth="1000"
-        MinHeight="800"
+        MinHeight="700"
         WindowStartupLocation="CenterScreen"
+        Topmost="True"
+        WindowStyle="None"
+        WindowState="Maximized"
         ResizeMode="NoResize"
         Background="{DynamicResource Bg}"
         Foreground="{DynamicResource TextBrush}"
@@ -8045,7 +8050,6 @@ $Xaml = @"
                                     Background="{DynamicResource ControlBg}"
                                     BorderBrush="{DynamicResource BorderBrushDark}"
                                     BorderThickness="{TemplateBinding BorderThickness}">
-
                                 <Grid>
                                     <Grid.ColumnDefinitions>
                                         <ColumnDefinition Width="*"/>
@@ -8131,17 +8135,17 @@ $Xaml = @"
             </Setter>
         </Style>
     </Window.Resources>
-    <Grid Margin="24">
+    <Grid Margin="18">
         <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="*"/>
             <RowDefinition Height="Auto"/>
-            <RowDefinition Height="Auto"/>
         </Grid.RowDefinitions>
         <DockPanel Grid.Row="0"
                    LastChildFill="False"
-                   Margin="0,0,0,16">
+                   Margin="0,0,0,12">
             <StackPanel DockPanel.Dock="Left">
                 <TextBlock
                     Text="EDITOR LAUNCHER"
@@ -8178,33 +8182,65 @@ $Xaml = @"
             BorderThickness="1"
             CornerRadius="5"
             Padding="12"
-            Margin="0,0,0,12">
+            Margin="0,0,0,8">
             <StackPanel>
                 <TextBlock
                     Text="Choose an editor"
                     FontSize="16"
                     FontWeight="SemiBold"/>
                 <TextBlock
-                    Text="Select an available editor to open the installer source code."
+                    Text="Select an available editor to open the installer source code. Note: The more files you have and the less installed editors you have, the longer it will take to refresh."
                     Margin="0,4,0,0"
                     FontSize="12"/>
             </StackPanel>
         </Border>
+        <Grid Grid.Row="2" Margin="0,0,0,8">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+            <WrapPanel
+                Grid.Column="0"
+                Orientation="Horizontal"
+                VerticalAlignment="Center">
+                <Button
+                    x:Name="LaunchButton"
+                    Content="Launch selected editor"
+                    IsEnabled="False"/>
+                <Button
+                    x:Name="CustomButton"
+                    Content="Configure custom editor"/>
+                <Button
+                    x:Name="DefaultButton"
+                    Content="Set default editor"/>
+            </WrapPanel>
+            <WrapPanel
+                Grid.Column="1"
+                Orientation="Horizontal"
+                VerticalAlignment="Center">
+                <Button
+                    x:Name="RefreshButton"
+                    Content="Refresh"/>
+                <Button
+                    x:Name="BackButton"
+                    Content="Return to main menu"/>
+            </WrapPanel>
+        </Grid>
         <ListBox
             x:Name="EditorList"
-            Grid.Row="2"
+            Grid.Row="3"
             Background="{DynamicResource ControlBg}"
             Foreground="{DynamicResource TextBrush}"
             BorderBrush="{DynamicResource BorderBrushDark}"
             SelectionMode="Single"/>
         <StackPanel
-            Grid.Row="3"
-            Margin="0,12,0,4">
+            Grid.Row="4"
+            Margin="0,8,0,2">
             <TextBlock
                 x:Name="StatusText"
                 Text="Preparing editor detection..."
                 FontSize="12"
-                Margin="2,0,0,6"/>
+                Margin="2,0,0,4"/>
             <ProgressBar
                 x:Name="LoadingBar"
                 Height="7"
@@ -8221,39 +8257,10 @@ $Xaml = @"
                 Visibility="Collapsed"
                 Margin="0,5,0,0"/>
         </StackPanel>
-        <DockPanel
-            Grid.Row="4"
-            Margin="0,12,0,0"
-            LastChildFill="False">
-            <StackPanel
-                DockPanel.Dock="Left"
-                Orientation="Horizontal">
-                <Button
-                    x:Name="LaunchButton"
-                    Content="Launch selected editor"
-                    IsEnabled="False"/>
-                <Button
-                    x:Name="CustomButton"
-                    Content="Configure custom editor"/>
-                <Button
-                    x:Name="DefaultButton"
-                    Content="Set default editor"/>
-            </StackPanel>
-            <StackPanel
-                DockPanel.Dock="Right"
-                Orientation="Horizontal">
-                <Button
-                    x:Name="RefreshButton"
-                    Content="Refresh"/>
-                <Button
-                    x:Name="BackButton"
-                    Content="Return to main menu"/>
-            </StackPanel>
-        </DockPanel>
     </Grid>
 </Window>
 "@
-$Reader = New-Object System.Xml.XmlNodeReader ([xml]$Xaml)
+$Reader = New-Object System.Xml.XmlNodeReader ($Xaml)
 $Window = [Windows.Markup.XamlReader]::Load($Reader)
 $EditorList = $Window.FindName('EditorList')
 $script:DefaultLabel = $Window.FindName('DefaultLabel')
@@ -8536,11 +8543,7 @@ $EditorList.Add_MouseDoubleClick({ Invoke-ELSelected })
 $CustomButton.Add_Click({ Set-ELCustomEditor })
 $DefaultButton.Add_Click({ Set-ELDefaultEditor })
 $RefreshButton.Add_Click({ Start-ELRefresh })
-$Window.Topmost = $true
 $Window.ShowInTaskbar = $false
-$Window.ResizeMode = [System.Windows.ResizeMode]::NoResize
-$Window.WindowStyle = [System.Windows.WindowStyle]::None
-$Window.WindowState = [System.Windows.WindowState]::Maximized
 $Window.Left = 0
 $Window.Top = 0
 $Window.Width = [System.Windows.SystemParameters]::PrimaryScreenWidth
@@ -8618,5 +8621,5 @@ endlocal
 exit 0
 rem End of installer, leave an empty line and do not change the line endings.
 rem Changing line endings from CRLF to LF will fail the empty line check.
-rem Total line count: 8623 (8622 without extra newline).
+rem Total line count: 8626 (8625 without extra newline).
 rem Made by Aarav Katariya with love and care...
