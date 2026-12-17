@@ -6967,226 +6967,219 @@ $Language = ([string]$env:lang).ToLowerInvariant()
 # =======================================
 switch ($Language) {
     'en' {
-        $LocalisationData = @"
-[General]
-WindowTitle=About ${env:program}
-Subtitle=${env:program} Version ${env:Version} | Created by ${env:Author} | GitHub: ${env:InstallerRepo}
-ThemeLabel=Theme
-DarkTheme=Dark Theme
-LightTheme=Light Theme
-SystemTheme=System Theme
-Previous=Previous
-Next=Next
-Close=Close
-PageCounterStart=Page 
-PageCounterMiddle= of 
-PageCounterEnd=
-[Page1]
-Title=What is the ${env:program}?
-Body=The ${env:program} is your foundation to installing ALOSToy Standard or ALOSToy Extended. Created by ${env:Author} to install the ultimate toolkit.
-[Page2]
-Title=The story of ALOSToy and the installer.
-Body=The ${env:program} is developed by ${env:Author} as a way to install the ALOSToy bootable toolkit onto a USB drive. It is a Windows Batch Script with embedded PowerShell, which pushes the program beyond regular batch scripting.
-[Page3]
-Title=About ${env:Author}.
-Body=${env:Author} started building the ${env:Program} all the way back in July 2025 after finishing ALOSToy Standard and Extended. ${env:Author} realised that he needed to build an installer for everyone to use, so that they can install ALOSToy onto their USB drives. He spent a year to build the first version and publish it onto GitHub at: ${env:InstallerRepo}. On 26th May 2026, ${env:Author} published the first version of ALOSToy Installer to the public under the GNU GPLv3 licence. Before this, ${env:Author} is very interested in computers and technology (and he still is), lives in the United Kingdom and is in Year 10 of high school. Since then, ${env:Author} has published ${env:UpdateCount} updates to the ${env:Program}.
-"@
+        $LocalisationData = [pscustomobject]@{
+            WindowTitle = "About ${env:program}"
+            Subtitle = "${env:program} Version ${env:Version} | Created by ${env:Author} | GitHub: ${env:InstallerRepo}"
+            ThemeLabel = "Theme"
+            DarkTheme = "Dark Theme"
+            LightTheme = "Light Theme"
+            SystemTheme = "System Theme"
+            Previous = "Previous"
+            Next = "Next"
+            Close = "Close"
+            PageCounterStart = "Page "
+            PageCounterMiddle = " of "
+            PageCounterEnd = ""
+            Pages = @(
+                [pscustomobject]@{
+                    Title = "What is the ${env:program}?"
+                    Body = "The ${env:program} is your foundation to installing ALOSToy Standard or ALOSToy Extended. Created by ${env:Author} to install the ultimate toolkit."
+                },
+                [pscustomobject]@{
+                    Title = "The story of ALOSToy and the installer."
+                    Body = "The ${env:program} is developed by ${env:Author} as a way to install the ALOSToy bootable toolkit onto a USB drive. It is a Windows Batch Script with embedded PowerShell, which pushes the program beyond regular batch scripting."
+                },
+                [pscustomobject]@{
+                    Title = "About ${env:Author}."
+                    Body = "${env:Author} started building the ${env:Program} all the way back in July 2025 after finishing ALOSToy Standard and Extended. ${env:Author} realised that he needed to build an installer for everyone to use, so that they can install ALOSToy onto their USB drives. He spent a year to build the first version and publish it onto GitHub at: ${env:InstallerRepo}. On 26th May 2026, ${env:Author} published the first version of ALOSToy Installer to the public under the GNU GPLv3 licence. Before this, ${env:Author} is very interested in computers and technology (and he still is), lives in the United Kingdom and is in Year 10 of high school. Since then, ${env:Author} has published ${env:UpdateCount} updates to the ${env:Program}."
+                }
+            )
+        }
     }
     'fr' {
-        $LocalisationData = @"
-[General]
-WindowTitle=À propos de ${env:program}
-Subtitle=${env:program} Version ${env:Version} | Créé par ${env:Author} | GitHub : ${env:InstallerRepo}
-ThemeLabel=Thème
-DarkTheme=Thème sombre
-LightTheme=Thème clair
-SystemTheme=Thème système
-Previous=Précédent
-Next=Suivant
-Close=Fermer
-PageCounterStart=Page 
-PageCounterMiddle= sur 
-PageCounterEnd=
-[Page1]
-Title=Qu'est-ce que ${env:program}?
-Body=Le fichier ${env:program} constitue la base de l'installation d'ALOSToy Standard ou d'ALOSToy Extended. Il a été créé par ${env:Author} afin de permettre l'installation de la boîte à outils ultime.
-[Page2]
-Title=L'histoire d'ALOSToy et du programme d'installation.
-Body=Le programme ${env:program} a été développé par ${env:Author} afin de permettre l'installation de la boîte à outils amorçable ALOSToy sur une clé USB. Il s'agit d'un script batch Windows intégrant PowerShell, ce qui lui confère des capacités allant au-delà de celles d'un simple script batch classique.
-[Page3]
-Title=À propos de ${env:Author}.
-Body=${env:Author} a commencé à développer le ${env:Program} dès juillet 2025, après avoir terminé ALOSToy Standard et Extended. ${env:Author} s'est rendu compte qu'il devait créer un programme d'installation accessible à tous, afin que chacun puisse installer ALOSToy sur sa clé USB. Il a passé un an à développer la première version et à la publier sur GitHub à l'adresse suivante : ${env:InstallerRepo}. Le 26 mai 2026, ${env:Author} a rendu publique la première version d’ALOSToy Installer sous licence GNU GPLv3. Avant cela, ${env:Author} s'intéressait beaucoup aux ordinateurs et à la technologie (ce qui est toujours le cas), vivait au Royaume-Uni et était en 10e année au lycée. Depuis lors, ${env:Author} a publié ${env:UpdateCount} mises à jour du ${env:Program}.
-"@
+        $LocalisationData = [pscustomobject]@{
+            WindowTitle = "À propos de ${env:program}"
+            Subtitle = "${env:program} Version ${env:Version} | Créé par ${env:Author} | GitHub : ${env:InstallerRepo}"
+            ThemeLabel = "Thème"
+            DarkTheme = "Thème sombre"
+            LightTheme = "Thème clair"
+            SystemTheme = "Thème système"
+            Previous = "Précédent"
+            Next = "Suivant"
+            Close = "Fermer"
+            PageCounterStart = "Page "
+            PageCounterMiddle = " sur "
+            PageCounterEnd = ""
+            Pages = @(
+                [pscustomobject]@{
+                    Title = "Qu'est-ce que ${env:program}?"
+                    Body = "Le fichier ${env:program} constitue la base de l'installation d'ALOSToy Standard ou d'ALOSToy Extended. Il a été créé par ${env:Author} afin de permettre l'installation de la boîte à outils ultime."
+                },
+                [pscustomobject]@{
+                    Title = "L'histoire d'ALOSToy et du programme d'installation."
+                    Body = "Le programme ${env:program} a été développé par ${env:Author} afin de permettre l'installation de la boîte à outils amorçable ALOSToy sur une clé USB. Il s'agit d'un script batch Windows intégrant PowerShell, ce qui lui confère des capacités allant au-delà de celles d'un simple script batch classique."
+                },
+                [pscustomobject]@{
+                    Title = "À propos de ${env:Author}."
+                    Body = "${env:Author} a commencé à développer le ${env:Program} dès juillet 2025, après avoir terminé ALOSToy Standard et Extended. ${env:Author} s'est rendu compte qu'il devait créer un programme d'installation accessible à tous, afin que chacun puisse installer ALOSToy sur sa clé USB. Il a passé un an à développer la première version et à la publier sur GitHub à l'adresse suivante : ${env:InstallerRepo}. Le 26 mai 2026, ${env:Author} a rendu publique la première version d’ALOSToy Installer sous licence GNU GPLv3. Avant cela, ${env:Author} s'intéressait beaucoup aux ordinateurs et à la technologie (ce qui est toujours le cas), vivait au Royaume-Uni et était en 10e année au lycée. Depuis lors, ${env:Author} a publié ${env:UpdateCount} mises à jour du ${env:Program}."
+                }
+            )
+        }
     }
     'de' {
-        $LocalisationData = @"
-[General]
-WindowTitle=Über ${env:program}
-Subtitle=${env:program} Version ${env:Version} | Erstellt von ${env:Author} | GitHub: ${env:InstallerRepo}
-ThemeLabel=Design
-DarkTheme=Dunkles Design
-LightTheme=Helles Design
-SystemTheme=Systemdesign
-Previous=Zurück
-Next=Weiter
-Close=Schließen
-PageCounterStart=Seite 
-PageCounterMiddle= von 
-PageCounterEnd=
-[Page1]
-Title=Was ist ${env:program}?
-Body=Das ${env:program} bildet die Grundlage für die Installation von ALOSToy Standard oder ALOSToy Extended. Es wurde von ${env:Author} entwickelt, um das ultimative Toolkit zu installieren.
-[Page2]
-Title=Die Geschichte von ALOSToy und dem Installationsprogramm.
-Body=Das ${env:program} wurde von ${env:Author} entwickelt, um das bootfähige ALOSToy-Toolkit auf einem USB-Stick zu installieren. Es handelt sich um ein Windows-Batch-Skript mit eingebetteter PowerShell, wodurch das Programm über die Möglichkeiten eines gewöhnlichen Batch-Skripts hinausgeht.
-[Page3]
-Title=Über ${env:Author}.
-Body=${env:Author} begann bereits im Juli 2025 mit der Entwicklung von ${env:Program}, nachdem er ALOSToy Standard und Extended fertiggestellt hatte. ${env:Author} erkannte, dass er ein Installationsprogramm erstellen musste, das jeder nutzen kann, um ALOSToy auf seinen USB-Sticks zu installieren. Er verbrachte ein Jahr damit, die erste Version zu entwickeln und sie auf GitHub unter ${env:InstallerRepo} zu veröffentlichen. Am 26. Mai 2026 veröffentlichte ${env:Author} die erste Version des ALOSToy-Installers unter der GNU GPLv3-Lizenz. Zuvor interessierte sich ${env:Author} sehr für Computer und Technik (was er nach wie vor tut), lebt im Vereinigten Königreich und besucht die 10. Klasse der Sekundarstufe. Seitdem hat ${env:Author} ${env:UpdateCount} Aktualisierungen für das ${env:Program} veröffentlicht.
-"@
+        $LocalisationData = [pscustomobject]@{
+            WindowTitle = "Über ${env:program}"
+            Subtitle = "${env:program} Version ${env:Version} | Erstellt von ${env:Author} | GitHub: ${env:InstallerRepo}"
+            ThemeLabel = "Design"
+            DarkTheme = "Dunkles Design"
+            LightTheme = "Helles Design"
+            SystemTheme = "Systemdesign"
+            Previous = "Zurück"
+            Next = "Weiter"
+            Close = "Schließen"
+            PageCounterStart = "Seite "
+            PageCounterMiddle = " von "
+            PageCounterEnd = ""
+            Pages = @(
+                [pscustomobject]@{
+                    Title = "Was ist ${env:program}?"
+                    Body = "Das ${env:program} bildet die Grundlage für die Installation von ALOSToy Standard oder ALOSToy Extended. Es wurde von ${env:Author} entwickelt, um das ultimative Toolkit zu installieren."
+                },
+                [pscustomobject]@{
+                    Title = "Die Geschichte von ALOSToy und dem Installationsprogramm."
+                    Body = "Das ${env:program} wurde von ${env:Author} entwickelt, um das bootfähige ALOSToy-Toolkit auf einem USB-Stick zu installieren. Es handelt sich um ein Windows-Batch-Skript mit eingebetteter PowerShell, wodurch das Programm über die Möglichkeiten eines gewöhnlichen Batch-Skripts hinausgeht."
+                },
+                [pscustomobject]@{
+                    Title = "Über ${env:Author}."
+                    Body = "${env:Author} begann bereits im Juli 2025 mit der Entwicklung von ${env:Program}, nachdem er ALOSToy Standard und Extended fertiggestellt hatte. ${env:Author} erkannte, dass er ein Installationsprogramm erstellen musste, das jeder nutzen kann, um ALOSToy auf seinen USB-Sticks zu installieren. Er verbrachte ein Jahr damit, die erste Version zu entwickeln und sie auf GitHub unter ${env:InstallerRepo} zu veröffentlichen. Am 26. Mai 2026 veröffentlichte ${env:Author} die erste Version des ALOSToy-Installers unter der GNU GPLv3-Lizenz. Zuvor interessierte sich ${env:Author} sehr für Computer und Technik (was er nach wie vor tut), lebt im Vereinigten Königreich und besucht die 10. Klasse der Sekundarstufe. Seitdem hat ${env:Author} ${env:UpdateCount} Aktualisierungen für das ${env:Program} veröffentlicht."
+                }
+            )
+        }
     }
     'es' {
-        $LocalisationData = @"
-[General]
-WindowTitle=Acerca de ${env:program}
-Subtitle=${env:program} Versión ${env:Version} | Creado por ${env:Author} | GitHub: ${env:InstallerRepo}
-ThemeLabel=Tema
-DarkTheme=Tema oscuro
-LightTheme=Tema claro
-SystemTheme=Tema del sistema
-Previous=Anterior
-Next=Siguiente
-Close=Cerrar
-PageCounterStart=Página 
-PageCounterMiddle= de 
-PageCounterEnd=
-[Page1]
-Title=¿Qué es ${env:program}?
-Body=El ${env:program} es la base para instalar ALOSToy Standard o ALOSToy Extended. Creado por ${env:Author} para instalar el kit de herramientas definitivo.
-[Page2]
-Title=La historia de ALOSToy y el instalador.
-Body=El programa ${env:program} ha sido desarrollado por ${env:Author} para instalar el kit de herramientas de arranque ALOSToy en una memoria USB. Se trata de un script por lotes de Windows con PowerShell integrado, lo que amplía las capacidades del programa más allá de las de un script por lotes convencional.
-[Page3]
-Title=Acerca de ${env:Author}.
-Body=${env:Author} comenzó a desarrollar el ${env:Program} allá por julio de 2025, tras terminar ALOSToy Standard y Extended. ${env:Author} se dio cuenta de que necesitaba crear un instalador que pudiera utilizar todo el mundo, para que pudieran instalar ALOSToy en sus memorias USB. Dedicó un año a desarrollar la primera versión y a publicarla en GitHub en: ${env:InstallerRepo}. El 26 de mayo de 2026, ${env:Author} publicó la primera versión de ALOSToy Installer bajo la licencia GNU GPLv3. Antes de esto, ${env:Author} sentía un gran interés por los ordenadores y la tecnología (y aún lo siente), vive en el Reino Unido y cursa el 10.º curso de secundaria. Desde entonces, ${env:Author} ha publicado ${env:UpdateCount} actualizaciones del ${env:Program}.
-"@
+        $LocalisationData = [pscustomobject]@{
+            WindowTitle = "Acerca de ${env:program}"
+            Subtitle = "${env:program} Versión ${env:Version} | Creado por ${env:Author} | GitHub: ${env:InstallerRepo}"
+            ThemeLabel = "Tema"
+            DarkTheme = "Tema oscuro"
+            LightTheme = "Tema claro"
+            SystemTheme = "Tema del sistema"
+            Previous = "Anterior"
+            Next = "Siguiente"
+            Close = "Cerrar"
+            PageCounterStart = "Página "
+            PageCounterMiddle = " de "
+            PageCounterEnd = ""
+            Pages = @(
+                [pscustomobject]@{
+                    Title = "¿Qué es ${env:program}?"
+                    Body = "El ${env:program} es la base para instalar ALOSToy Standard o ALOSToy Extended. Creado por ${env:Author} para instalar el kit de herramientas definitivo."
+                },
+                [pscustomobject]@{
+                    Title = "La historia de ALOSToy y el instalador."
+                    Body = "El programa ${env:program} ha sido desarrollado por ${env:Author} para instalar el kit de herramientas de arranque ALOSToy en una memoria USB. Se trata de un script por lotes de Windows con PowerShell integrado, lo que amplía las capacidades del programa más allá de las de un script por lotes convencional."
+                },
+                [pscustomobject]@{
+                    Title = "Acerca de ${env:Author}."
+                    Body = "${env:Author} comenzó a desarrollar el ${env:Program} allá por julio de 2025, tras terminar ALOSToy Standard y Extended. ${env:Author} se dio cuenta de que necesitaba crear un instalador que pudiera utilizar todo el mundo, para que pudieran instalar ALOSToy en sus memorias USB. Dedicó un año a desarrollar la primera versión y a publicarla en GitHub en: ${env:InstallerRepo}. El 26 de mayo de 2026, ${env:Author} publicó la primera versión de ALOSToy Installer bajo la licencia GNU GPLv3. Antes de esto, ${env:Author} sentía un gran interés por los ordenadores y la tecnología (y aún lo siente), vive en el Reino Unido y cursa el 10.º curso de secundaria. Desde entonces, ${env:Author} ha publicado ${env:UpdateCount} actualizaciones del ${env:Program}."
+                }
+            )
+        }
     }
     'it' {
-        $LocalisationData = @"
-[General]
-WindowTitle=Informazioni su ${env:program}
-Subtitle=${env:program} Versione ${env:Version} | Creato da ${env:Author} | GitHub: ${env:InstallerRepo}
-ThemeLabel=Tema
-DarkTheme=Tema scuro
-LightTheme=Tema chiaro
-SystemTheme=Tema di sistema
-Previous=Precedente
-Next=Successivo
-Close=Chiudi
-PageCounterStart=Pagina 
-PageCounterMiddle= di 
-PageCounterEnd=
-[Page1]
-Title=Che cos’è ${env:program}?
-Body=Il file ${env:program} costituisce la base per l'installazione di ALOSToy Standard o ALOSToy Extended. È stato creato da ${env:Author} per consentire l'installazione del toolkit definitivo.
-[Page2]
-Title=La storia di ALOSToy e del programma di installazione.
-Body=Il programma ${env:program} è stato sviluppato da ${env:Author} per consentire l'installazione del toolkit avviabile ALOSToy su una chiavetta USB. Si tratta di uno script batch di Windows con PowerShell integrato, il che lo rende molto più di un semplice script batch.
-[Page3]
-Title=Informazioni su ${env:Author}.
-Body=${env:Author} ha iniziato a sviluppare ${env:Program} nel lontano luglio 2025, dopo aver completato ALOSToy Standard ed Extended. ${env:Author} si è reso conto che era necessario creare un programma di installazione accessibile a tutti, in modo che chiunque potesse installare ALOSToy sulle proprie chiavette USB. Ha impiegato un anno per sviluppare la prima versione e pubblicarla su GitHub all'indirizzo: ${env:InstallerRepo}. Il 26 maggio 2026, ${env:Author} ha reso pubblica la prima versione di ALOSToy Installer sotto licenza GNU GPLv3. Prima di allora, ${env:Author} era molto interessato ai computer e alla tecnologia (e lo è tuttora), vive nel Regno Unito e frequenta il decimo anno di scuola superiore. Da allora, ${env:Author} ha pubblicato ${env:UpdateCount} aggiornamenti al ${env:Program}.
-"@
+        $LocalisationData = [pscustomobject]@{
+            WindowTitle = "Informazioni su ${env:program}"
+            Subtitle = "${env:program} Versione ${env:Version} | Creato da ${env:Author} | GitHub: ${env:InstallerRepo}"
+            ThemeLabel = "Tema"
+            DarkTheme = "Tema scuro"
+            LightTheme = "Tema chiaro"
+            SystemTheme = "Tema di sistema"
+            Previous = "Precedente"
+            Next = "Successivo"
+            Close = "Chiudi"
+            PageCounterStart = "Pagina "
+            PageCounterMiddle = " di "
+            PageCounterEnd = ""
+            Pages = @(
+                [pscustomobject]@{
+                    Title = "Che cos’è ${env:program}?"
+                    Body = "Il file ${env:program} costituisce la base per l'installazione di ALOSToy Standard o ALOSToy Extended. È stato creato da ${env:Author} per consentire l'installazione del toolkit definitivo."
+                },
+                [pscustomobject]@{
+                    Title = "La storia di ALOSToy e del programma di installazione."
+                    Body = "Il programma ${env:program} è stato sviluppato da ${env:Author} per consentire l'installazione del toolkit avviabile ALOSToy su una chiavetta USB. Si tratta di uno script batch di Windows con PowerShell integrato, il che lo rende molto più di un semplice script batch."
+                },
+                [pscustomobject]@{
+                    Title = "Informazioni su ${env:Author}."
+                    Body = "${env:Author} ha iniziato a sviluppare ${env:Program} nel lontano luglio 2025, dopo aver completato ALOSToy Standard ed Extended. ${env:Author} si è reso conto che era necessario creare un programma di installazione accessibile a tutti, in modo che chiunque potesse installare ALOSToy sulle proprie chiavette USB. Ha impiegato un anno per sviluppare la prima versione e pubblicarla su GitHub all'indirizzo: ${env:InstallerRepo}. Il 26 maggio 2026, ${env:Author} ha reso pubblica la prima versione di ALOSToy Installer sotto licenza GNU GPLv3. Prima di allora, ${env:Author} era molto interessato ai computer e alla tecnologia (e lo è tuttora), vive nel Regno Unito e frequenta il decimo anno di scuola superiore. Da allora, ${env:Author} ha pubblicato ${env:UpdateCount} aggiornamenti al ${env:Program}."
+                }
+            )
+        }
     }
     'ja' {
-        $LocalisationData = @"
-[General]
-WindowTitle=${env:program} について
-Subtitle=${env:program} バージョン ${env:Version} | 作成者: ${env:Author} | GitHub: ${env:InstallerRepo}
-ThemeLabel=テーマ
-DarkTheme=ダークテーマ
-LightTheme=ライトテーマ
-SystemTheme=システムテーマ
-Previous=前へ
-Next=次へ
-Close=閉じる
-PageCounterStart=
-PageCounterMiddle= / 
-PageCounterEnd= ページ
-[Page1]
-Title=${env:program} とは何ですか？
-Body=${env:program}は、ALOSToy Standard または ALOSToy Extended をインストールするための基盤となります。究極のツールキットをインストールするために、${env:Author} によって作成されました。
-[Page2]
-Title=ALOSToyとインストーラーの物語。
-Body=${env:program}は、ALOSToyブート可能ツールキットをUSBドライブにインストールするための手段として、${env:Author}によって開発されました。これはPowerShellが組み込まれたWindowsバッチスクリプトであり、通常のバッチスクリプトの枠を超えた機能を備えています。
-[Page3]
-Title=${env:Author}について。
-Body=${env:Author}は、ALOSToy StandardおよびExtendedの開発を終えた後、2025年7月に${env:Program}の開発を開始しました。${env:Author}は、誰もがALOSToyをUSBドライブにインストールできるように、誰もが利用できるインストーラーを作成する必要があることに気づきました。彼は1年をかけて最初のバージョンを開発し、GitHubの${env:InstallerRepo}に公開しました。2026年5月26日、${env:Author}はALOSToyインストーラーの最初のバージョンを、GNU GPLv3ライセンスの下で一般に公開しました。それ以前、${env:Author}はコンピュータやテクノロジーに非常に興味を持っていました（現在もそうです）。彼はイギリスに住んでおり、高校の10年生です。それ以来、${env:Author}は${env:Program}に対して${env:UpdateCount}回のアップデートを公開してきました。
-"@
+        $LocalisationData = [pscustomobject]@{
+            WindowTitle = "${env:program} について"
+            Subtitle = "${env:program} バージョン ${env:Version} | 作成者: ${env:Author} | GitHub: ${env:InstallerRepo}"
+            ThemeLabel = "テーマ"
+            DarkTheme = "ダークテーマ"
+            LightTheme = "ライトテーマ"
+            SystemTheme = "システムテーマ"
+            Previous = "前へ"
+            Next = "次へ"
+            Close = "閉じる"
+            PageCounterStart = ""
+            PageCounterMiddle = " / "
+            PageCounterEnd = " ページ"
+            Pages = @(
+                [pscustomobject]@{
+                    Title = "${env:program} とは何ですか？"
+                    Body = "${env:program}は、ALOSToy Standard または ALOSToy Extended をインストールするための基盤となります。究極のツールキットをインストールするために、${env:Author} によって作成されました。"
+                },
+                [pscustomobject]@{
+                    Title = "ALOSToyとインストーラーの物語。"
+                    Body = "${env:program}は、ALOSToyブート可能ツールキットをUSBドライブにインストールするための手段として、${env:Author}によって開発されました。これはPowerShellが組み込まれたWindowsバッチスクリプトであり、通常のバッチスクリプトの枠を超えた機能を備えています。"
+                },
+                [pscustomobject]@{
+                    Title = "${env:Author}について。"
+                    Body = "${env:Author}は、ALOSToy StandardおよびExtendedの開発を終えた後、2025年7月に${env:Program}の開発を開始しました。${env:Author}は、誰もがALOSToyをUSBドライブにインストールできるように、誰もが利用できるインストーラーを作成する必要があることに気づきました。彼は1年をかけて最初のバージョンを開発し、GitHubの${env:InstallerRepo}に公開しました。2026年5月26日、${env:Author}はALOSToyインストーラーの最初のバージョンを、GNU GPLv3ライセンスの下で一般に公開しました。それ以前、${env:Author}はコンピュータやテクノロジーに非常に興味を持っていました（現在もそうです）。彼はイギリスに住んでおり、高校の10年生です。それ以来、${env:Author}は${env:Program}に対して${env:UpdateCount}回のアップデートを公開してきました。"
+                }
+            )
+        }
     }
     'ko' {
-        $LocalisationData = @"
-[General]
-WindowTitle=${env:program}에 대하여
-Subtitle=${env:program} 버전 ${env:Version} | 제작자: ${env:Author} | GitHub: ${env:InstallerRepo}
-ThemeLabel=테마
-DarkTheme=어두운 테마
-LightTheme=밝은 테마
-SystemTheme=시스템 테마
-Previous=이전
-Next=다음
-Close=닫기
-PageCounterStart=
-PageCounterMiddle=/
-PageCounterEnd= 페이지
-[Page1]
-Title=${env:program}이란 무엇인가요?
-Body=${env:program}은 ALOSToy Standard 또는 ALOSToy Extended를 설치하기 위한 기반입니다. ${env:Author}가 최고의 툴킷을 설치할 수 있도록 제작했습니다.
-[Page2]
-Title=ALOSToy와 설치 담당자의 이야기.
-Body=${env:program}은 ${env:Author}가 ALOSToy 부팅 가능 툴킷을 USB 드라이브에 설치할 수 있도록 개발한 프로그램입니다. 이 프로그램은 PowerShell이 내장된 Windows 배치 스크립트로, 일반적인 배치 스크립트의 한계를 뛰어넘는 기능을 제공합니다.
-[Page3]
-Title=${env:Author}에 대하여.
-Body=${env:Author}는 ALOSToy Standard와 Extended를 완성한 후, 2025년 7월부터 ${env:Program} 개발을 시작했습니다. ${env:Author}는 누구나 USB 드라이브에 ALOSToy를 설치할 수 있도록 설치 프로그램을 만들어야 한다는 점을 깨달았습니다. 그는 1년 동안 첫 번째 버전을 개발하여 GitHub(${env:InstallerRepo})에 공개했습니다. 2026년 5월 26일, ${env:Author}는 GNU GPLv3 라이선스 하에 ALOSToy 설치 프로그램의 첫 번째 버전을 공개했습니다. 그 전까지 ${env:Author}는 컴퓨터와 기술에 큰 관심을 가지고 있었으며(지금도 여전히 그렇습니다), 영국에 거주하며 고등학교 10학년에 재학 중이었습니다. 그 이후로 ${env:Author}는 ${env:Program}에 대해 ${env:UpdateCount}회의 업데이트를 공개했습니다.
-"@
+        $LocalisationData = [pscustomobject]@{
+            WindowTitle = "${env:program}에 대하여"
+            Subtitle = "${env:program} 버전 ${env:Version} | 제작자: ${env:Author} | GitHub: ${env:InstallerRepo}"
+            ThemeLabel = "테마"
+            DarkTheme = "어두운 테마"
+            LightTheme = "밝은 테마"
+            SystemTheme = "시스템 테마"
+            Previous = "이전"
+            Next = "다음"
+            Close = "닫기"
+            PageCounterStart = ""
+            PageCounterMiddle = "/"
+            PageCounterEnd = " 페이지"
+            Pages = @(
+                [pscustomobject]@{
+                    Title = "${env:program}이란 무엇인가요?"
+                    Body = "${env:program}은 ALOSToy Standard 또는 ALOSToy Extended를 설치하기 위한 기반입니다. ${env:Author}가 최고의 툴킷을 설치할 수 있도록 제작했습니다."
+                },
+                [pscustomobject]@{
+                    Title = "ALOSToy와 설치 담당자의 이야기."
+                    Body = "${env:program}은 ${env:Author}가 ALOSToy 부팅 가능 툴킷을 USB 드라이브에 설치할 수 있도록 개발한 프로그램입니다. 이 프로그램은 PowerShell이 내장된 Windows 배치 스크립트로, 일반적인 배치 스크립트의 한계를 뛰어넘는 기능을 제공합니다."
+                },
+                [pscustomobject]@{
+                    Title = "${env:Author}에 대하여."
+                    Body = "${env:Author}는 ALOSToy Standard와 Extended를 완성한 후, 2025년 7월부터 ${env:Program} 개발을 시작했습니다. ${env:Author}는 누구나 USB 드라이브에 ALOSToy를 설치할 수 있도록 설치 프로그램을 만들어야 한다는 점을 깨달았습니다. 그는 1년 동안 첫 번째 버전을 개발하여 GitHub(${env:InstallerRepo})에 공개했습니다. 2026년 5월 26일, ${env:Author}는 GNU GPLv3 라이선스 하에 ALOSToy 설치 프로그램의 첫 번째 버전을 공개했습니다. 그 전까지 ${env:Author}는 컴퓨터와 기술에 큰 관심을 가지고 있었으며(지금도 여전히 그렇습니다), 영국에 거주하며 고등학교 10학년에 재학 중이었습니다. 그 이후로 ${env:Author}는 ${env:Program}에 대해 ${env:UpdateCount}회의 업데이트를 공개했습니다."
+                }
+            )
+        }
     }
     default { exit 1 }
 }
-function ConvertFrom-LocalisationText {
-    param(
-        [Parameter(Mandatory)]
-        [string]$Content
-    )
-    $General = [pscustomobject]::new()
-    $Pages = [System.Collections.Generic.List[object]]::new()
-    $CurrentSection = $null
-    foreach ($Line in ($Content -split '\r?\n')) {
-        if ([string]::IsNullOrWhiteSpace($Line) -or $Line.TrimStart().StartsWith(';')) { continue }
-        $SectionLine = $Line.Trim()
-        if ($SectionLine -match '^\[(?<Name>[^\]]+)\]$') {
-            if ($Matches.Name -eq 'General') { $CurrentSection = $General } elseif ($Matches.Name -match '^Page\d+$') {
-                $CurrentSection = [pscustomobject]::new()
-                $Pages.Add($CurrentSection)
-            } else { throw "Unknown localisation section: $($Matches.Name)" }
-            continue
-        }
-        if ($null -eq $CurrentSection) { throw "Localisation entry found before a section header: $Line" }
-        $Separator = $Line.IndexOf('=')
-        if ($Separator -lt 1) { throw "Invalid localisation entry: $Line" }
-        $Name = $Line.Substring(0, $Separator).Trim()
-        $Value = $Line.Substring($Separator + 1)
-        $CurrentSection | Add-Member -MemberType NoteProperty -Name $Name -Value $Value
-    }
-    $General | Add-Member -MemberType NoteProperty -Name Pages -Value @($Pages.ToArray())
-    return $General
-}
-$Text = ConvertFrom-LocalisationText -Content $LocalisationData
-$Pages = @(
-    foreach ($Page in $Text.Pages) {
-        [pscustomobject]@{
-            Title = [string]$Page.Title
-            Body  = [string]$Page.Body
-        }
-    }
-)
+$Text = $LocalisationData
+$Pages = $Text.Pages
 [xml]$XAML = @'
 <Window
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
@@ -8621,5 +8614,5 @@ endlocal
 exit 0
 rem End of installer, leave an empty line and do not change the line endings.
 rem Changing line endings from CRLF to LF will fail the empty line check.
-rem Total line count: 8626 (8625 without extra newline).
+rem Total line count: 8619 (8618 without extra newline).
 rem Made by Aarav Katariya with love and care...
