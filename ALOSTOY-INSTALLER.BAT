@@ -8352,7 +8352,7 @@ function Start-ELRefresh {
         $script:RefreshProgress.Value = $script:EL_REFRESH_TOTAL
         $EditorList.IsEnabled = $true
         $RefreshButton.IsEnabled = $true
-        $StatusText.Text = "Editor detection complete. $script:EL_REFRESH_TOTAL of $script:EL_REFRESH_TOTAL completed (100%)."
+        $StatusText.Text = "Editor detection complete. You may now select an avaliable editor."
         Update-ELList
         return
     }
@@ -8586,7 +8586,7 @@ $Timer.Add_Tick({
     if ($global:ALOSTOY_EL_PENDING.Count -gt 0) {
         $ActiveTask = $global:ALOSTOY_EL_PENDING[0]
         Set-WindowTitle -WindowTitle "SEARCHING FOR $($ActiveTask.Name)..."
-        $StatusText.Text = "Searching for $($ActiveTask.Name)... $Finished of $script:EL_REFRESH_TOTAL completed (${Percentage}%)."
+        $StatusText.Text = "Searching for $($ActiveTask.Name)... $Finished of $script:EL_REFRESH_TOTAL completed (${Percentage}%). | You will not be able to select a button at this time."
     }
     if ($global:ALOSTOY_EL_PENDING.Count -eq 0) {
         $script:EL_REFRESHING = $false
@@ -8595,7 +8595,7 @@ $Timer.Add_Tick({
         $script:RefreshProgress.Value = $script:EL_REFRESH_TOTAL
         $EditorList.IsEnabled = $true
         $RefreshButton.IsEnabled = $true
-        $StatusText.Text = "Editor detection complete. $script:EL_REFRESH_TOTAL of $script:EL_REFRESH_TOTAL completed (100%)."
+        $StatusText.Text = "Editor detection complete. You may now select an avaliable editor."
         Set-WindowTitle -WindowTitle "EDITOR MENU"
         Update-ELList
     }
